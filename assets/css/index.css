@@ -516,6 +516,12 @@ textarea {
     flex: 0 0 auto;
 }
 
+.quick-nav .list-jump.on {
+    background: var(--accent-soft);
+    border-color: var(--accent-line);
+    color: var(--accent-dark);
+}
+
 .quick-label {
     flex: 0 0 auto;
     color: var(--muted);
@@ -553,6 +559,34 @@ textarea {
 .back-to-top:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+}
+
+.match-group {
+    display: grid;
+    gap: 10px;
+}
+
+.match-group + .match-group {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+}
+
+.list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-left: 3px solid var(--accent);
+    background: var(--soft);
+}
+
+.list-head h3 {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
 }
 
 .match-list {

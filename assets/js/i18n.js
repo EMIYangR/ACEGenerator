@@ -1,7 +1,16 @@
 window.I18n = (function () {
     var URL = "assets/json/lang.json";
+    var LANG_COOKIE = "ace_lang";
     var dictionary = {};
-    var current = window.localStorage.getItem("aceLang") === "zh" ? "zh" : "en";
+    function getCookie(name) {
+        var prefix = name + "=";
+        var found = document.cookie.split(";").map(function (item) { return item.trim(); }).find(function (item) { return item.indexOf(prefix) === 0; });
+        return found ? decodeURIComponent(found.substring(prefix.length)) : "";
+    }
+    function setCookie(name, value) {
+        document.cookie = name + "=" + encodeURIComponent(value) + ";path=/;max-age=31536000;SameSite=Lax";
+    }
+    var current = getCookie(LANG_COOKIE) === "zh" ? "zh" : "en";
 
     function t(key, fallback) {
         var group = dictionary[current] || {};
@@ -27,7 +36,7 @@ window.I18n = (function () {
 
     function load(language) {
         current = language === "en" ? "en" : "zh";
-        window.localStorage.setItem("aceLang", current);
+        setCookie(LANG_COOKIE, current);
         apply();
         $(document).trigger("i18n:applied", [current]);
         return current;

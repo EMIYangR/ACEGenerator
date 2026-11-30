@@ -127,7 +127,9 @@ The **Controls** row holds seven checkboxes. Check only the sections you need; u
 
 - **BO1** — one points table for every game (`10 / 7 / 5 / 3 / 2 / 1`).
 - **BO4** — four cycling tables: `M1` 10 / 7 / 5 / 3 / 2 / 1, `M2` and `M3` 20 / 14 / 10 / 6 / 4 / 2, `M4` 30 / 21 / 15 / 9 / 6 / 3; the four tables repeat for later games.
-- **Add match** appends a new match card.
+- Each match list section has its own **Add match** button. It appends a new match card after the last `{{Match}}` block, before the outer `}}` of an imported `{{Matchlist}}`. No blank line is inserted between Match templates. The points-rule row has no Add match button.
+- Multiple `{{Matchlist}}` blocks are supported: each becomes its own match list section named after the preceding level-3 heading (for example `Grand Finals`), and `M` numbering restarts per list. A level-2 heading is not treated as a list title. If no title exists, the section falls back to a generic label.
+- Quick navigation shows only the match lists (`R1 · Grand Finals`, `R2 · Lower Bracket`) at first; clicking one reveals its match buttons (`R1M1`, `R2M1`). With a single match list, the navigation shows only `M1`, `M2`, … and no list title or `R` prefix.
 - Points are recalculated whenever the rule or a rank changes. Custom points are not supported in the lab stage, so the manual Points fields are unavailable.
 
 ##### 3. Import a template
@@ -136,7 +138,7 @@ The **Controls** row holds seven checkboxes. Check only the sections you need; u
 - **Import template** — parses the text and replaces the current match list.
 - The arrow next to **Template import** folds or unfolds the text area and buttons.
 - **Clear** — empties the text area and its status message.
-- Lines the generator does not manage — surrounding templates, headings, comments, extra parameters, `|footer=end`, stream lines with values — are kept in the output. To start empty, leave the box unchanged and use **Add match**.
+- Lines the generator does not manage — surrounding templates, headings, comments, extra parameters, `|footer=end`, stream lines with values — are kept in the output. Blank lines between Match blocks are removed on import. To start empty, leave the box unchanged and use **Add match**.
 
 ##### 4. Fill the match header and status
 
@@ -182,20 +184,18 @@ The output updates as you type. The arrow next to **Output** folds or unfolds th
 - **Copy** copies the result.
 - **Download .txt** saves it as `ACE-template.txt`.
 - **Player output** switches between a single line and one round (four games) per line; player columns are always space-aligned.
-- **Clear cookies** deletes site cookies and resets the language.
-- **Clear local data** clears local storage and resets the language.
-- **中文 / EN** switches between Chinese and English. Both reset buttons return the interface to English.
+- **Clear cookies** deletes only this project's `ace_` cookies (including saved settings and language) and returns to English; cookies belonging to other projects on the same site are left untouched.
+- **中文 / EN** switches between Chinese and English. The reset returns the interface to English.
 
 ##### Button reference
 
 | Button / control | Where | What it does |
 | --- | --- | --- |
-| Clear cookies | Header | Deletes cookies for this site and returns to English. |
-| Clear local data | Header | Clears local storage and returns to English. |
+| Clear cookies | Header | Deletes only `ace_` cookies for this project and returns to English. |
 | 中文 / EN | Header | Switches the interface language. |
 | Import template | Template import | Parses pasted text and rebuilds the match list. |
 | Clear | Template import | Empties the import box. |
-| Add match | Controls | Appends an empty match card. |
+| Add match | Controls | Appends an empty match card before the Matchlist outer `}}`, with no blank line between matches. |
 | Points rule (BO1 / BO4) | Controls | Selects the preset points table. |
 | Seven control checkboxes | Controls | Show / hide and export only chosen sections; Points is disabled in the lab stage. |
 | Panel fold arrows | Template import / Output headings | Folds or unfolds that panel's body. |
