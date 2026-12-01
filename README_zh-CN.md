@@ -1,5 +1,7 @@
 # ACE 赛事生成器
 
+品牌风格的预览版位于 `preview/index.html`，样式文件为 `preview/assets/css/preview.css`；脚本、字体等资源仍与项目根目录共用。
+
 #### 输出效果
 
 ##### 标准四局升分制输出

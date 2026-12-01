@@ -1,5 +1,7 @@
 # ACE Generator
 
+A branded preview build is available at `preview/index.html`. Its styles live in `preview/assets/css/preview.css`; scripts, fonts and other assets are shared from the project root.
+
 #### Output effect
 
 ##### Standard BO4 match
