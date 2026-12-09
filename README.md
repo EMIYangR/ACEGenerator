@@ -1,218 +1,283 @@
 # ACE Generator
 
-A branded preview build is available at `preview/index.html`. Its styles live in `preview/assets/css/preview.css`; scripts, fonts and other assets are shared from the project root.
+ACE Generator is a local, browser-only tool for building match-result wikitext. Open `index.html` directly; the interface uses `assets/css/index.css`, Bootstrap 5.3 and Bootstrap Icons. No backend, build step or network access is required.
 
 #### Output effect
 
-##### Standard BO4 match
+##### Complete example 1 — BO4, 4 games, 6 players, single-line output
+
+Settings: **BO4**, VOD on, Player output = single line. Paste the whole block below into **Template import**, fill ranks 1–6 in Game data, then copy the result from **Output**.
+
+Input:
 
 ``` wikitext
+==Grand Finals==
+{{Matchlist
 |M1header=Grand Finals
-|M1={{Match|finished=
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=|vod=}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=|vod=}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=|vod=}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=|vod=}}
-    |opponent1={{SoloOpponent|Test 1|flag=cn
-        |m1={{MS|1|p=10}}|m2={{MS|1|p=20}}|m3={{MS|1|p=20}}|m4={{MS|1|p=30}}
-    }}
-    |opponent2={{SoloOpponent|Test 2|flag=cn
-        |m1={{MS|2|p=7}} |m2={{MS|2|p=14}}|m3={{MS|2|p=14}}|m4={{MS|2|p=21}}
-    }}
-}}
-```
-
-##### BO1 single game
-
-``` wikitext
-|M1header=Qualifier
-|M1={{Match|finished=
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=|vod=}}
-    |opponent1={{SoloOpponent|Test 1|flag=cn
-        |m1={{MS|1|p=10}}
-    }}
-    |opponent2={{SoloOpponent|Test 2|flag=cn
-        |m1={{MS|2|p=7}}
-    }}
-}}
-```
-
-##### Games without VOD
-
-``` wikitext
-|M1={{Match|finished=
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=}}
-}}
-```
-
-##### Qualification
-
-``` wikitext
-|M1={{Match|finished=
-    |bg=1-10=up,11-48=down
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=|vod=}}
-}}
-```
-
-##### Finished match
-
-``` wikitext
 |M1={{Match|finished=true
     |p1=0
     |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=}}
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
+    |opponent1={{SoloOpponent|Player A|flag=cn}}
+    |opponent2={{SoloOpponent|Player B|flag=kr}}
+    |opponent3={{SoloOpponent|Player C|flag=us}}
+    |opponent4={{SoloOpponent|Player D|flag=jp}}
+    |opponent5={{SoloOpponent|Player E|flag=de}}
+    |opponent6={{SoloOpponent|Player F|flag=fr}}
+}}
 }}
 ```
 
-##### Space-aligned players (single line)
+Output with ranks `1,2,3,4,5,6` in G1, `2,1,4,3,6,5` in G2, `1,2,3,4,5,6` in G3 and `3,2,1,6,5,4` in G4:
 
 ``` wikitext
-    |opponent1={{SoloOpponent|Test 1|flag=cn
-        |m1={{MS|1|p=10}}|m2={{MS|1|p=20}}|m3={{MS|1|p=20}}|m4={{MS|1|p=30}}
-    }}
-    |opponent2={{SoloOpponent|Test 2|flag=cn
-        |m1={{MS|2|p=7}} |m2={{MS|2|p=14}}|m3={{MS|2|p=14}}|m4={{MS|2|p=21}}
-    }}
-```
-
-##### One round per line
-
-``` wikitext
-    |opponent1={{SoloOpponent|Test 1|flag=cn
-        |m1={{MS|1|p=10}}|m2={{MS|1|p=20}}|m3={{MS|1|p=20}}|m4={{MS|1|p=30}}
-        |m5={{MS|1|p=30}}|m6={{MS|1|p=30}}|m7={{MS|1|p=30}}|m8={{MS|1|p=30}}
-    }}
-```
-
-##### Imported content preserved
-
-``` wikitext
-==Results==
-{{MatchSchedule
+==Grand Finals==
+{{Matchlist
 |M1header=Grand Finals
-|M1={{Match|finished=
+|M1={{Match|finished=true
     |p1=0
-    |comment=kept comment
     |twitch=|youtube=
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
+    |opponent1={{SoloOpponent|Player A|flag=cn
+        |m1={{MS|1|p=10}}|m2={{MS|2|p=14}}|m3={{MS|1|p=20}}|m4={{MS|3|p=15}}
+    }}
+    |opponent2={{SoloOpponent|Player B|flag=kr
+        |m1={{MS|2|p=7}} |m2={{MS|1|p=20}}|m3={{MS|2|p=14}}|m4={{MS|2|p=21}}
+    }}
+    |opponent3={{SoloOpponent|Player C|flag=us
+        |m1={{MS|3|p=5}} |m2={{MS|4|p=6}} |m3={{MS|3|p=10}}|m4={{MS|1|p=30}}
+    }}
+    |opponent4={{SoloOpponent|Player D|flag=jp
+        |m1={{MS|4|p=3}} |m2={{MS|3|p=10}}|m3={{MS|4|p=6}} |m4={{MS|6|p=3}}
+    }}
+    |opponent5={{SoloOpponent|Player E|flag=de
+        |m1={{MS|5|p=2}} |m2={{MS|6|p=2}} |m3={{MS|5|p=4}} |m4={{MS|5|p=6}}
+    }}
+    |opponent6={{SoloOpponent|Player F|flag=fr
+        |m1={{MS|6|p=1}} |m2={{MS|5|p=4}} |m3={{MS|6|p=2}} |m4={{MS|4|p=9}}
+    }}
 }}
 }}
-|footer=end
+```
+
+##### Complete example 2 — BO4, 8 games, 6 players, one round per line
+
+Settings: **BO4**, VOD on, Player output = one round per line. The eight games show both four-game rounds on separate lines.
+
+Input:
+
+``` wikitext
+==Upper Bracket Final==
+{{Matchlist
+|M1header=Upper Bracket Final
+|M1={{Match|finished=true
+    |p1=0
+    |twitch=|youtube=
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
+    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true|vod=v5}}
+    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true|vod=v6}}
+    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true|vod=v7}}
+    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true|vod=v8}}
+    |opponent1={{SoloOpponent|Player A|flag=cn}}
+    |opponent2={{SoloOpponent|Player B|flag=kr}}
+    |opponent3={{SoloOpponent|Player C|flag=us}}
+    |opponent4={{SoloOpponent|Player D|flag=jp}}
+    |opponent5={{SoloOpponent|Player E|flag=de}}
+    |opponent6={{SoloOpponent|Player F|flag=fr}}
+}}
+}}
+```
+
+Output with a rotating rank pattern for G1–G8:
+
+``` wikitext
+==Upper Bracket Final==
+{{Matchlist
+|M1header=Upper Bracket Final
+|M1={{Match|finished=true
+    |p1=0
+    |twitch=|youtube=
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
+    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true|vod=v5}}
+    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true|vod=v6}}
+    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true|vod=v7}}
+    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true|vod=v8}}
+    |opponent1={{SoloOpponent|Player A|flag=cn
+        |m1={{MS|1|p=10}}|m2={{MS|2|p=14}}|m3={{MS|3|p=10}}|m4={{MS|4|p=9}}
+        |m5={{MS|5|p=2}} |m6={{MS|6|p=2}} |m7={{MS|1|p=20}}|m8={{MS|2|p=21}}
+    }}
+    |opponent2={{SoloOpponent|Player B|flag=kr
+        |m1={{MS|2|p=7}} |m2={{MS|3|p=10}}|m3={{MS|4|p=6}} |m4={{MS|5|p=6}}
+        |m5={{MS|6|p=1}} |m6={{MS|1|p=20}}|m7={{MS|2|p=14}}|m8={{MS|3|p=15}}
+    }}
+    |opponent3={{SoloOpponent|Player C|flag=us
+        |m1={{MS|3|p=5}} |m2={{MS|4|p=6}} |m3={{MS|5|p=4}} |m4={{MS|6|p=3}}
+        |m5={{MS|1|p=10}}|m6={{MS|2|p=14}}|m7={{MS|3|p=10}}|m8={{MS|4|p=9}}
+    }}
+    |opponent4={{SoloOpponent|Player D|flag=jp
+        |m1={{MS|4|p=3}} |m2={{MS|5|p=4}} |m3={{MS|6|p=2}} |m4={{MS|1|p=30}}
+        |m5={{MS|2|p=7}} |m6={{MS|3|p=10}}|m7={{MS|4|p=6}} |m8={{MS|5|p=6}}
+    }}
+    |opponent5={{SoloOpponent|Player E|flag=de
+        |m1={{MS|5|p=2}} |m2={{MS|6|p=2}} |m3={{MS|1|p=20}}|m4={{MS|2|p=21}}
+        |m5={{MS|3|p=5}} |m6={{MS|4|p=6}} |m7={{MS|5|p=4}} |m8={{MS|6|p=3}}
+    }}
+    |opponent6={{SoloOpponent|Player F|flag=fr
+        |m1={{MS|6|p=1}} |m2={{MS|1|p=20}}|m3={{MS|2|p=14}}|m4={{MS|3|p=15}}
+        |m5={{MS|4|p=3}} |m6={{MS|5|p=4}} |m7={{MS|6|p=2}} |m8={{MS|1|p=30}}
+    }}
+}}
+}}
+```
+
+##### Complete example 3 — BO1 single game
+
+Settings: **BO1**, VOD on, Games = 1. After importing, set the Games field to 1.
+
+Input:
+
+``` wikitext
+==Qualifier==
+{{Matchlist
+|M1header=Opening Match
+|M1={{Match|finished=true
+    |p1=0
+    |twitch=|youtube=
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+    |opponent1={{SoloOpponent|Player A|flag=cn}}
+    |opponent2={{SoloOpponent|Player B|flag=kr}}
+    |opponent3={{SoloOpponent|Player C|flag=us}}
+    |opponent4={{SoloOpponent|Player D|flag=jp}}
+    |opponent5={{SoloOpponent|Player E|flag=de}}
+    |opponent6={{SoloOpponent|Player F|flag=fr}}
+}}
+}}
+```
+
+Output:
+
+``` wikitext
+==Qualifier==
+{{Matchlist
+|M1header=Opening Match
+|M1={{Match|finished=true
+    |p1=0
+    |twitch=|youtube=
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+    |opponent1={{SoloOpponent|Player A|flag=cn
+        |m1={{MS|1|p=10}}
+    }}
+    |opponent2={{SoloOpponent|Player B|flag=kr
+        |m1={{MS|2|p=7}}
+    }}
+    |opponent3={{SoloOpponent|Player C|flag=us
+        |m1={{MS|3|p=5}}
+    }}
+    |opponent4={{SoloOpponent|Player D|flag=jp
+        |m1={{MS|4|p=3}}
+    }}
+    |opponent5={{SoloOpponent|Player E|flag=de
+        |m1={{MS|5|p=2}}
+    }}
+    |opponent6={{SoloOpponent|Player F|flag=fr
+        |m1={{MS|6|p=1}}
+    }}
+}}
+}}
 ```
 
 #### Usage Guide
 
-##### 1. Choose output sections
+##### Controls
 
-The **Controls** row holds seven checkboxes. Check only the sections you need; unchecked sections are neither displayed nor exported. The Points checkbox is disabled in the lab stage; points are always preset.
+The Controls row has seven checkboxes. Check only the sections you need; unchecked sections are neither shown nor exported. The Points checkbox is disabled because points always follow the selected preset table.
 
-| Control | Output |
+| Control | What it produces |
 | --- | --- |
-| Title | `Mxheader` line |
-| Match | match status, `\|pX=` and stream placeholders |
-| Points | manual `p1`–`p6` fields (disabled in the lab stage) |
+| Title | `Mxheader` line; Title sits in the match header |
+| Match | Match status, `\|pX=` and stream placeholders |
+| Points | Preset points fields only, selected by the BO1 / BO4 rule |
 | Qualification | `\|bg=` rank segments and statuses |
-| Games | dates, statuses and game count |
-| VOD | `\|vod=` in every game line and its text field |
-| Players | names, regions and per-game ranks |
+| Games | Game count, dates and statuses |
+| VOD | `\|vod=` on every game line and a text field per game |
+| Players | Names, regions and per-game ranks |
 
-##### 2. Select the points rule
+##### Points rules
 
-- **BO1** — one points table for every game (`10 / 7 / 5 / 3 / 2 / 1`).
-- **BO4** — four cycling tables: `M1` 10 / 7 / 5 / 3 / 2 / 1, `M2` and `M3` 20 / 14 / 10 / 6 / 4 / 2, `M4` 30 / 21 / 15 / 9 / 6 / 3; the four tables repeat for later games.
-- Each match list section has its own **Add match** button. It appends a new match card after the last `{{Match}}` block, before the outer `}}` of an imported `{{Matchlist}}`. No blank line is inserted between Match templates. The points-rule row has no Add match button.
-- Multiple `{{Matchlist}}` blocks are supported: each becomes its own match list section named after the preceding level-3 heading (for example `Grand Finals`), and `M` numbering restarts per list. A level-2 heading is not treated as a list title. If no title exists, the section falls back to a generic label.
-- Quick navigation shows only the match lists (`R1 · Grand Finals`, `R2 · Lower Bracket`) at first; clicking one reveals its match buttons (`R1M1`, `R2M1`). With a single match list, the navigation shows only `M1`, `M2`, … and no list title or `R` prefix.
-- Points are recalculated whenever the rule or a rank changes. Custom points are not supported in the lab stage, so the manual Points fields are unavailable.
+| Rule | Points by rank 1–6 |
+| --- | --- |
+| BO1 | 10 / 7 / 5 / 3 / 2 / 1 for every game |
+| BO4 M1 | 10 / 7 / 5 / 3 / 2 / 1 |
+| BO4 M2, M3 | 20 / 14 / 10 / 6 / 4 / 2 |
+| BO4 M4 | 30 / 21 / 15 / 9 / 6 / 3 |
 
-##### 3. Import a template
+The BO4 table repeats every four games. Points are recalculated whenever a rank changes.
 
-- **Template import** — the text area. Paste a match template, or a whole page copied with select-all.
-- **Import template** — parses the text and replaces the current match list.
-- The arrow next to **Template import** folds or unfolds the text area and buttons.
-- **Clear** — empties the text area and its status message.
-- Lines the generator does not manage — surrounding templates, headings, comments, extra parameters, `|footer=end`, stream lines with values — are kept in the output. Blank lines between Match blocks are removed on import. To start empty, leave the box unchanged and use **Add match**.
+##### Match and game rules
 
-##### 4. Fill the match header and status
+- The match status sets `finished=true` only for **Finished**. Changing Finished back to Pending or Running asks for confirmation because reverting a match status may cause the status display of a finished match to be incorrect.
+- The card actions bar holds Add / Remove games, Add / Remove players, and two checkboxes: Auto-fill and Halftime break.
+- The Game data row has a fold arrow on its right, matching the player table. It holds Time zone, Games, and the interval fields controlled by those two checkboxes.
+- Auto-fill copies the first game time forward. Halftime break adds ten minutes by default between game 2 and game 3 of every four-game group.
+- The game table header is Games / Match time / Match status / VOD. Each game row has a datetime-local picker, a status dropdown and a `×` button that removes that game.
+- Unchecking the VOD checkbox hides VOD fields and omits `|vod=` from the output.
 
-- **Title** sits in the match header and fills `Mxheader`.
-- The **Match** dropdown sets `finished=true` only when it is set to **Finished**. Any status change is applied to every game in that match. Changing **Finished** back to **Pending** or **Running** asks for confirmation because reverting a match status may cause the status display of a finished match to be incorrect.
-- **Remove match** deletes the match card; when the last one is removed a fresh empty match is created.
-- The arrow on the right of the match header folds that match; the arrow on the right of **Player rankings** folds the player table.
-- When **Match** is checked, `|pX=` and the stream placeholder line are always emitted, even though those fields have no UI.
+##### Player and rank rules
 
-##### 5. Fill games and times
+- Add / Remove players changes the count by six; the Players number field also accepts a manual value.
+- Player rows contain an index, name, region code and one rank field per game. The `×` button removes a single player.
+- A game is checked whenever the number of filled ranks reaches a multiple of six. Nearby rows are not treated as a fixed group; a six-player match is naturally one group.
+- The warning lists duplicated and missing ranks below the Player section. Counts that are not multiples of six do not warn.
+- Player output can be a single line or one round per line; columns stay space-aligned.
 
-- The card actions bar holds **Add / Remove 4 games** (or 1 under BO1), **Add / Remove 6 players**, then two checkboxes: **Auto-fill** and **Halftime break**. The checkbox state is the on/off switch.
-- The **Game data** row is styled like **Player rankings**: it holds **Time zone**, **Games**, and the two interval fields, whose visibility is controlled by those toggle buttons.
-- **Time zone** is typed per match (for example `CST`) and is emitted as `{{Abbr/CST}}` only after a game time exists.
-- When **Auto-fill** is checked, **Auto-fill interval (min)** (1–240) copies the first game time forward; editing a later game recalculates the following games. Unchecking it hides the field and stops automatic filling.
-- When **Halftime break** is checked, **Halftime interval (min)** (10 by default) is added to the gap between game 2 and game 3 of every four-game group. Unchecking it hides the field and removes the extra gap.
-- The game table has a header row with **Games / Match time / Match status / VOD**. Each row is labelled G1…Gn and the headings are centered.
-- The **Game data** row has a fold arrow on its right, matching the player table; **Expand all** and **Collapse all** include it too.
-- Each game row has a **datetime-local** picker, a status dropdown and a `×` button that removes that single game. The **VOD** text field is shown only when **VOD** is checked; with it unchecked, `|vod=` is omitted from the output.
+##### Match lists and time linking
 
-##### 6. Fill players
+- Multiple `{{Matchlist}}` blocks become separate match lists named after their level-3 heading. `M` numbering restarts per list.
+- Add match appends a card before the outer `}}` of the imported Matchlist, with no blank line between Match templates.
+- With two or more matches, the list header shows the batch time toggle. It is unchecked by default and copies the first match's G1–Gn sequence to later matches in the same list. Auto-fill and halftime changes regenerate that sequence.
+- A list with one match hides and ignores the batch time toggle.
 
-- **Add / Remove 6 players** changes the player count by six; the **Players** number field also accepts a manual value.
-- The player table header lists **Player** and **Country/Region** in separate centered columns, with G1…Gn game columns; generated wikitext still uses `|mN=`.
-- Each player row has an index, a name, a region code (`cn` by default) and a rank input for every game; points are filled automatically from the preset table.
-- The `×` button at the end of a row removes that single player.
+##### Navigation and export
 
-##### 7. Navigate and read the notes
+The quick navigation bar is pinned to the top. The left column holds the notes card and the plain-text project links; the lower-right corner has a floating back-to-top button that appears after scrolling down one full screen height.
 
-The quick navigation bar is pinned to the top while scrolling; the floating button in the lower-right corner returns to the top. The left column holds the notes card and a plain-text block with the project links, **Recent updates**, and the LICENSE link in the project links. The page uses Bootstrap and jQuery.
+The output updates as you type, is capped at 600px tall, and shows a scrollbar when the result is longer. Copy exports to the clipboard; Download .txt saves `ACE-template.txt`. Clear cookies deletes only this project's `ace_` cookies. The header switches language and light/dark theme.
 
-- `M1…Mn` buttons jump to a match and expand it.
-- **Expand all** / **Collapse all** unfold or fold every match and player table at once.
-- **↑ Top** returns to the top of the page.
-- On narrow screens the notes block is pinned to the top of the page and starts collapsed; click **☰ Notes** to expand it, click again to fold it.
-- The notes explain that custom points are not supported in the lab stage, remind that this is an early version, and list the preset points rules.
-- **Recent updates** records the latest changes (currently "Fixed some known issues.") and is shown as a plain line without a box.
-
-##### 8. Export and reset
-
-The output updates as you type. The arrow next to **Output** folds or unfolds the result area.
-
-- **Copy** copies the result.
-- **Download .txt** saves it as `ACE-template.txt`.
-- **Player output** switches between a single line and one round (four games) per line; player columns are always space-aligned.
-- **Clear cookies** deletes only this project's `ace_` cookies (including saved settings and language) and returns to English; cookies belonging to other projects on the same site are left untouched.
-- **中文 / EN** switches between Chinese and English. The reset returns the interface to English.
-
-##### Button reference
+#### Button reference
 
 | Button / control | Where | What it does |
 | --- | --- | --- |
-| Clear cookies | Header | Deletes only `ace_` cookies for this project and returns to English. |
-| 中文 / EN | Header | Switches the interface language. |
+| Clear cookies | Header | Deletes this project's `ace_` cookies. |
+| 中文 / EN | Header | Switches interface language. |
+| Theme toggle | Header | Switches light/dark mode. |
 | Import template | Template import | Parses pasted text and rebuilds the match list. |
 | Clear | Template import | Empties the import box. |
-| Add match | Controls | Appends an empty match card before the Matchlist outer `}}`, with no blank line between matches. |
-| Points rule (BO1 / BO4) | Controls | Selects the preset points table. |
-| Seven control checkboxes | Controls | Show / hide and export only chosen sections; Points is disabled in the lab stage. |
+| Add match | Match list header | Appends an empty match card. |
+| VOD checkbox | Controls | Shows VOD fields and includes `\|vod=` in game lines. |
 | Panel fold arrows | Template import / Output headings | Folds or unfolds that panel's body. |
-| VOD checkbox | Controls | Show VOD fields and include `\|vod=` in game lines. |
-| Add / Remove 4 games | Match card | Changes game count by four (one under BO1). |
-| Auto-fill checkbox | Card actions | Switches automatic time filling and shows / hides its interval field. |
-| Halftime break checkbox | Card actions | Switches the extra gap between game 2 and 3 of each four-game group. |
-| Add / Remove 6 players | Match card | Changes player count by six. |
+| Add / Remove games | Match card | Changes the game count. |
+| Auto-fill checkbox | Card actions | Switches automatic time filling and its interval field. |
+| Halftime break checkbox | Card actions | Switches the extra gap between game 2 and game 3 of each four-game group. |
+| Add / Remove players | Match card | Changes the player count by six. |
 | Remove match | Match header | Deletes that match. |
-| Fold arrows | Match header / Player rankings | Folds one match or the player table. |
+| Fold arrows | Match header / Player rankings | Folds one match or the ranking table. |
 | × | Game / player row | Removes one game or one player. |
-| M1…Mn | Top bar | Jumps to a match and expands it. |
-| Expand all / Collapse all | Top bar | Folds or unfolds everything at once. |
-| ↑ Top | Floating button | Scrolls back to the top. |
-| ☰ Notes | Left column (narrow screens) | Expands or folds the notes block pinned to the top. |
+| M1…Mn | Quick nav | Jumps to a match and expands it. |
+| Expand all / Collapse all | Quick nav | Folds or unfolds everything at once. |
+| Top | Floating button | Scrolls back to the top after a one-screen scroll. |
+| Notes | Left column (narrow screens) | Expands or folds the pinned notes block. |
 | Copy | Output | Copies the generated text. |
 | Download .txt | Output | Saves the generated text as a file. |
 | Player output | Output | Single line or one round per line. |

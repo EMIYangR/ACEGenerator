@@ -39,7 +39,6 @@
     let importTextEl = document.getElementById("importText");
     let importMessageEl = document.getElementById("importMessage");
     let outputMessageEl = document.getElementById("outputMessage");
-    let toolbarStatusEl = document.getElementById("toolbarStatus");
     let controlNav = document.getElementById("controlNav");
     let quickNav = document.getElementById("quickNav");
 
@@ -53,7 +52,8 @@
         groupBreak: typeof savedUI.groupBreak === "boolean" ? savedUI.groupBreak : true,
         groupBreakMinutes: Number.isFinite(savedUI.groupBreakMinutes) ? savedUI.groupBreakMinutes : 10,
         opponentFormat: savedUI.opponentFormat === "perRound" ? "perRound" : "oneLine",
-        lists: [{ title: "", rawBefore: [], wrapperTail: [], matches: [firstMatch] }],
+        theme: savedUI.theme === "dark" ? "dark" : "light",
+        lists: [{ title: "", rawBefore: [], wrapperTail: [], timeLink: false, matches: [firstMatch] }],
         matches: [firstMatch],
         activeListIndex: 0,
         activeNavList: -1,
@@ -86,6 +86,7 @@
             groupBreak: state.groupBreak,
             groupBreakMinutes: state.groupBreakMinutes,
             opponentFormat: state.opponentFormat,
+            theme: state.theme,
             collapsedMatches: state.collapsedMatches,
             collapsedGames: state.collapsedGames,
             collapsedPlayers: state.collapsedPlayers
@@ -94,6 +95,23 @@
 
     function t(key, fallback) {
         return window.I18n.t(key, fallback);
+    }
+
+    function foldIcon(expanded) {
+        return '<i class="bi bi-chevron-' + (expanded ? "down" : "right") + '"></i>';
+    }
+
+    function applyTheme(theme) {
+        state.theme = theme === "dark" ? "dark" : "light";
+        let dark = state.theme === "dark";
+        document.documentElement.setAttribute("data-bs-theme", state.theme);
+        let button = document.getElementById("themeToggle");
+        if (!button) return;
+        let icon = button.querySelector("i");
+        if (icon) icon.className = dark ? "bi bi-sun-fill" : "bi bi-moon-stars-fill";
+        button.setAttribute("aria-pressed", String(dark));
+        button.setAttribute("aria-label", t("switchTheme"));
+        button.setAttribute("title", dark ? t("themeLight") : t("themeDark"));
     }
 
     function createMatch() {
@@ -289,6 +307,28 @@
         }
     }
 
+    function propagateFirstMatchTimes(list) {
+        if (!list || !list.matches.length || !state.autoTime) return;
+        let first = list.matches[0];
+        let firstFilled = first.maps.findIndex(function (map) { return !!map.time; });
+        if (firstFilled >= 0) propagateTimes(first, firstFilled);
+    }
+    function copyFirstMatchTimes(list) {
+        if (!list || !list.matches.length) return;
+        let template = list.matches[0].maps.map(function (map) { return map.time; });
+        list.matches.forEach(function (match, matchIndex) {
+            if (matchIndex === 0) return;
+            match.maps.forEach(function (map, mapIndex) { map.time = template[mapIndex] || ""; });
+        });
+    }
+    function applyRoundTimes(list) {
+        propagateFirstMatchTimes(list);
+        copyFirstMatchTimes(list);
+    }
+    function reapplyLinkedRounds() {
+        state.lists.forEach(function (list) { if (list.timeLink && list.matches.length > 1) applyRoundTimes(list); });
+    }
+
     function statusSelect(value, field, matchIndex, itemIndex) {
         let indexAttr = itemIndex === undefined ? "" : ' data-index="' + itemIndex + '"';
         let options = STATUS_CODES.map(function (code) {
@@ -305,6 +345,45 @@
         }).join(""));
     }
 
+    function rankWarnings(match) {
+        let warnings = [];
+        match.maps.forEach(function (map, mapIndex) {
+            let counts = [0, 0, 0, 0, 0, 0, 0];
+            let filled = 0;
+            match.opponents.forEach(function (opponent) {
+                let result = opponent.results[mapIndex];
+                let raw = String((result && result.rank) || "").trim();
+                if (!raw) return;
+                filled += 1;
+                let rank = Number(raw);
+                if (rank >= 1 && rank <= 6) counts[rank] += 1;
+            });
+            if (!filled || filled % 6 !== 0) return;
+            let expectedGroups = filled / 6;
+            let duplicated = [];
+            let missing = [];
+            for (let rank = 1; rank <= 6; rank += 1) {
+                if (counts[rank] > expectedGroups) duplicated.push(rank);
+                if (counts[rank] < expectedGroups) missing.push(rank);
+            }
+            if (!duplicated.length && !missing.length) return;
+            let parts = [];
+            if (duplicated.length) parts.push(t("rankDuplicate").replace("{ranks}", duplicated.join("、")));
+            if (missing.length) parts.push(t("rankMissing").replace("{ranks}", missing.join("、")));
+            warnings.push(t("rankWarning").replace("{game}", mapIndex + 1).replace("{detail}", parts.join("；")));
+        });
+        return warnings;
+    }
+
+    function warningHtml(match) {
+        return rankWarnings(match).map(function (message) { return '<div class="rank-warning">' + esc(message) + "</div>"; }).join("");
+    }
+    function updateRankWarnings(matchIndex) {
+        let match = state.matches[matchIndex];
+        let area = matchList.querySelector('[data-warnings="' + matchIndex + '"]');
+        if (match && area) area.innerHTML = warningHtml(match);
+    }
+
     function renderMatch(match, matchIndex) {
         let sections = [];
         let matchCollapsed = !!state.collapsedMatches[matchIndex];
@@ -314,7 +393,7 @@
             (state.controls.header ? '<input class="head-title" type="text" value="' + esc(match.header) + '" placeholder="' + t("headerLabel") + '" data-field="header" data-match="' + matchIndex + '">' : "") +
             (state.controls.status ? statusSelect(match.status, "status", matchIndex) : "") +
             '<span class="spacer"></span><button type="button" class="btn small btn-danger" data-action="removeMatch" data-match="' + matchIndex + '">' + t("removeMatch") + "</button>" +
-            '<button type="button" class="icon-btn fold-btn" data-action="toggleMatch" data-match="' + matchIndex + '" aria-expanded="' + !matchCollapsed + '">' + (matchCollapsed ? "▸" : "▾") + "</button></div>";
+            '<button type="button" class="icon-btn fold-btn" data-action="toggleMatch" data-match="' + matchIndex + '" aria-expanded="' + !matchCollapsed + '">' + foldIcon(!matchCollapsed) + "</button></div>";
 
         let actions = [];
         let mapStep = state.system === "4n" ? 4 : 1;
@@ -364,7 +443,7 @@
                     (state.controls.vod ? '<input class="vod" type="text" value="' + esc(map.vod) + '" placeholder="' + t("vod") + '" data-field="mapVod" data-match="' + matchIndex + '" data-index="' + mapIndex + '">' : "") +
                     '<button type="button" class="icon-btn" data-action="removeMap" data-match="' + matchIndex + '" data-index="' + mapIndex + '">×</button></div>';
             }).join("");
-            sections.push('<div class="section games-section' + (gamesCollapsed ? " games-collapsed" : "") + '"><div class="section-title"><span>' + t("gameDataTitle") + '</span><label><span>' + t("timezone") + '</span><input class="tz-input" type="text" value="' + esc(match.timezone) + '" placeholder="CST" data-field="timezone" data-match="' + matchIndex + '"></label><label><span>' + t("mapCount") + '</span><input type="number" min="1" max="24" step="1" value="' + esc(match.mapCount) + '" data-field="mapCount" data-match="' + matchIndex + '"></label>' + (state.autoTime ? '<label><span>' + t("interval") + '</span><input class="interval-input" type="number" min="1" max="240" step="1" value="' + esc(state.interval) + '" data-field="interval"></label>' : "") + (state.groupBreak ? '<label><span>' + t("groupBreakInterval") + '</span><input class="group-break-input" type="number" min="1" max="240" step="1" value="' + esc(state.groupBreakMinutes) + '" data-field="groupBreakMinutes"></label>' : "") + '<button type="button" class="fold-inline" data-action="toggleGames" data-match="' + matchIndex + '" aria-expanded="' + !gamesCollapsed + '">' + (gamesCollapsed ? "▸" : "▾") + '</button></div><div class="map-table">' + mapHead + rows + "</div></div>");
+            sections.push('<div class="section games-section' + (gamesCollapsed ? " games-collapsed" : "") + '"><div class="section-title"><span>' + t("gameDataTitle") + '</span><label><span>' + t("timezone") + '</span><input class="tz-input" type="text" value="' + esc(match.timezone) + '" placeholder="CST" data-field="timezone" data-match="' + matchIndex + '"></label><label><span>' + t("mapCount") + '</span><input type="number" min="1" max="24" step="1" value="' + esc(match.mapCount) + '" data-field="mapCount" data-match="' + matchIndex + '"></label>' + (state.autoTime ? '<label><span>' + t("interval") + '</span><input class="interval-input" type="number" min="1" max="240" step="1" value="' + esc(state.interval) + '" data-field="interval"></label>' : "") + (state.groupBreak ? '<label><span>' + t("groupBreakInterval") + '</span><input class="group-break-input" type="number" min="1" max="240" step="1" value="' + esc(state.groupBreakMinutes) + '" data-field="groupBreakMinutes"></label>' : "") + '<button type="button" class="fold-inline" data-action="toggleGames" data-match="' + matchIndex + '" aria-expanded="' + !gamesCollapsed + '">' + foldIcon(!gamesCollapsed) + '</button></div><div class="map-table">' + mapHead + rows + "</div>" + "</div>");
         }
 
         if (state.controls.opponents) {
@@ -379,9 +458,10 @@
                     '<button type="button" class="icon-btn" data-action="removePlayer" data-match="' + matchIndex + '" data-index="' + opponentIndex + '">×</button></div>' +
                     '<div class="result-cells">' + cells + "</div></div>";
             }).join("");
-            sections.push('<div class="section players-section' + (playersCollapsed ? " players-collapsed" : "") + '"><div class="section-title"><span>' + t("opponentsTitle") + '</span><label><span>' + t("playerCount") + '</span><input type="number" min="1" max="120" step="1" value="' + esc(match.playerCount) + '" data-field="playerCount" data-match="' + matchIndex + '"></label><button type="button" class="fold-inline" data-action="togglePlayers" data-match="' + matchIndex + '" aria-expanded="' + !playersCollapsed + '">' + (playersCollapsed ? "▸" : "▾") + '</button></div>' +
+            sections.push('<div class="section players-section' + (playersCollapsed ? " players-collapsed" : "") + '"><div class="section-title"><span>' + t("opponentsTitle") + '</span><label><span>' + t("playerCount") + '</span><input type="number" min="1" max="120" step="1" value="' + esc(match.playerCount) + '" data-field="playerCount" data-match="' + matchIndex + '"></label><button type="button" class="fold-inline" data-action="togglePlayers" data-match="' + matchIndex + '" aria-expanded="' + !playersCollapsed + '">' + foldIcon(!playersCollapsed) + '</button></div>' +
                 '<div class="players-body"><div class="rank-table" style="--maps:' + match.mapCount + '"><div class="rank-row rank-head-row"><span class="player-index">#</span><div class="opponent-meta head-meta"><span>' + t("player") + '</span><span>' + t("region") + '</span><span></span></div><div class="result-cells">' + headers + "</div></div>" + rowsOpponent + "</div></div></div>");
         }
+        sections.push('<div class="rank-warning-area" data-warnings="' + matchIndex + '">' + warningHtml(match) + "</div>");
 
         return '<article class="match-card' + (matchCollapsed ? " collapsed" : "") + '" id="match-' + matchIndex + '">' + head + '<div class="match-body">' + cardActions + sections.join("") + "</div></article>";
     }
@@ -418,8 +498,11 @@
         let offset = 0;
         let groups = state.lists.map(function (list, listIndex) {
             let cards = list.matches.map(function (match) { return renderMatch(match, offset++); }).join("");
+            let showTimeLink = list.matches.length > 1;
+            if (!showTimeLink) list.timeLink = false;
             return '<section class="match-group" id="list-' + listIndex + '" data-list="' + listIndex + '">' +
                 '<div class="list-head"><h3>' + esc(listLabel(list, listIndex, state.lists.length)) + '</h3>' +
+                (showTimeLink ? '<label class="toggle-control"><input type="checkbox" data-field="timeLink" data-list="' + listIndex + '"' + (list.timeLink ? " checked" : "") + '><span>' + t("roundTimeLink") + '</span></label>' : "") +
                 '<button type="button" class="btn small" data-add-list="' + listIndex + '">' + t("addMatch") + "</button></div>" +
                 '<div class="match-list">' + cards + "</div></section>";
         }).join("");
@@ -445,9 +528,25 @@
 
     function handleField(element) {
         let field = element.dataset.field;
+        if (field === "timeLink") {
+            let list = state.lists[Number(element.dataset.list)];
+            if (!list) return;
+            if (list.matches.length < 2) {
+                list.timeLink = false;
+                renderMatches();
+                refreshOutput();
+                return;
+            }
+            list.timeLink = element.checked;
+            if (list.timeLink) applyRoundTimes(list);
+            renderMatches();
+            refreshOutput();
+            return;
+        }
         if (field === "autoTime") {
             state.autoTime = element.checked;
             if (state.autoTime) recalculateTimesFromFirst();
+            reapplyLinkedRounds();
             renderMatches();
             refreshOutput();
             return;
@@ -455,6 +554,7 @@
         if (field === "groupBreak") {
             state.groupBreak = element.checked;
             if (state.autoTime) recalculateTimesFromFirst();
+            reapplyLinkedRounds();
             renderMatches();
             refreshOutput();
             return;
@@ -462,13 +562,17 @@
         if (field === "interval") {
             state.interval = clamp(Number(element.value), 1, 240);
             if (state.autoTime) recalculateTimesFromFirst();
+            reapplyLinkedRounds();
             refreshOutput();
+            renderMatches();
             return;
         }
         if (field === "groupBreakMinutes") {
             state.groupBreakMinutes = clamp(Number(element.value), 1, 240);
             if (state.autoTime) recalculateTimesFromFirst();
+            reapplyLinkedRounds();
             refreshOutput();
+            renderMatches();
             return;
         }
         let matchIndex = Number(element.dataset.match);
@@ -481,6 +585,7 @@
             match.mapCount = normalizeMapCount(element.value);
             resizeMaps(match);
             recalcPoints(match);
+            reapplyLinkedRounds();
             renderMatches();
             return;
         }
@@ -532,6 +637,11 @@
                 propagateTimes(match, itemIndex);
                 syncMapTimeInputs(matchIndex, itemIndex);
             }
+            let list = state.lists[match.listIndex];
+            if (list && list.timeLink && list.matches.length > 1) {
+                copyFirstMatchTimes(list);
+                renderMatches();
+            }
             return;
         }
         if (field === "mapStatus") {
@@ -554,6 +664,7 @@
             let result = match.opponents[opponentIndex].results[itemIndex];
             result.rank = element.value;
             result.points = pointsForRank(element.value, itemIndex);
+            updateRankWarnings(matchIndex);
         }
     }
 
@@ -858,6 +969,7 @@
     }
 
     function initialize() {
+        applyTheme(state.theme);
         syncMatches();
         $('input[name="globalSystem"][value="' + state.system + '"]').prop("checked", true);
         $("#opponentFormat").val(state.opponentFormat);
@@ -866,9 +978,15 @@
         refreshOutput();
 
         $(document).on("i18n:applied", function () {
+            applyTheme(state.theme);
             renderControlNav();
             renderMatches();
             refreshOutput();
+        });
+
+        $("#themeToggle").on("click", function () {
+            applyTheme(state.theme === "dark" ? "light" : "dark");
+            saveUI();
         });
 
         $("#langToggle").on("click", function () {
@@ -956,6 +1074,7 @@
                 state.activeListIndex = Number(addListBtn.dataset.addList);
                 activeList().matches.push(createMatch());
                 syncMatches();
+                reapplyLinkedRounds();
                 renderMatches();
                 refreshOutput();
                 return;
@@ -977,7 +1096,7 @@
                 state.collapsedMatches[matchIndex] = collapsed;
                 let card = button.closest(".match-card");
                 card.classList.toggle("collapsed", collapsed);
-                button.textContent = collapsed ? "▸" : "▾";
+                button.innerHTML = foldIcon(!collapsed);
                 button.setAttribute("aria-expanded", String(!collapsed));
                 saveUI();
                 return;
@@ -987,7 +1106,7 @@
                 state.collapsedGames[matchIndex] = collapsed;
                 let gamesSection = button.closest(".games-section");
                 gamesSection.classList.toggle("games-collapsed", collapsed);
-                button.textContent = collapsed ? "▸" : "▾";
+                button.innerHTML = foldIcon(!collapsed);
                 button.setAttribute("aria-expanded", String(!collapsed));
                 saveUI();
                 return;
@@ -997,7 +1116,7 @@
                 state.collapsedPlayers[matchIndex] = playersCollapsed;
                 let playerSection = button.closest(".players-section");
                 playerSection.classList.toggle("players-collapsed", playersCollapsed);
-                button.textContent = playersCollapsed ? "▸" : "▾";
+                button.innerHTML = foldIcon(!playersCollapsed);
                 button.setAttribute("aria-expanded", String(!playersCollapsed));
                 saveUI();
                 return;
@@ -1027,8 +1146,10 @@
                 let list = state.lists[match.listIndex] || state.lists[0];
                 list.matches.splice(match.localIndex, 1);
                 if (!list.matches.length) list.matches.push(createMatch());
+                if (list.matches.length < 2) list.timeLink = false;
                 syncMatches();
             }
+            reapplyLinkedRounds();
             renderMatches();
             refreshOutput();
         });
@@ -1045,7 +1166,10 @@
                 setMessage(importMessageEl, t("msgNoTemplate"), "err");
                 return;
             }
-            state.lists = result.lists;
+            state.lists = result.lists.map(function (list) {
+                list.timeLink = false;
+                return list;
+            });
             state.activeListIndex = 0;
             state.activeNavList = -1;
             syncMatches();
@@ -1073,6 +1197,14 @@
 
         let backToTop = document.getElementById("backToTop");
         if (backToTop) {
+            let syncBackToTop = function () {
+                let scrolled = window.scrollY || window.pageYOffset || document.documentElement.scrollTop || 0;
+                let screenHeight = window.innerHeight || document.documentElement.clientHeight || 1;
+                backToTop.classList.toggle("is-visible", scrolled >= screenHeight);
+            };
+            window.addEventListener("scroll", syncBackToTop, { passive: true });
+            window.addEventListener("resize", syncBackToTop);
+            syncBackToTop();
             backToTop.addEventListener("click", function () {
                 if (window.scrollTo) window.scrollTo({ top: 0, behavior: "smooth" });
             });
@@ -1095,7 +1227,7 @@
             let body = document.querySelector('[data-panel-body="' + fold.dataset.panelFold + '"]');
             if (!body) return;
             let collapsed = body.classList.toggle("is-collapsed");
-            fold.textContent = collapsed ? "▸" : "▾";
+            fold.innerHTML = foldIcon(!collapsed);
             fold.setAttribute("aria-expanded", String(!collapsed));
         });
 

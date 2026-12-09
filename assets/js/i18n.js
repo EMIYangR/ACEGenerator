@@ -31,7 +31,7 @@ window.I18n = (function () {
         $("[data-i18n-ph]").each(function () {
             $(this).attr("placeholder", t($(this).attr("data-i18n-ph")));
         });
-        $("#langToggle").text(current === "zh" ? "EN" : "中文");
+        $("#langToggle").html('<i class="bi bi-translate"></i>' + (current === "zh" ? "EN" : "中文"));
     }
 
     function load(language) {
