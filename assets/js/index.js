@@ -33,6 +33,12 @@
     ];
     let STRUCTURAL_FIELDS = ["mapCount", "playerCount", "qualSegments"];
     let OPPONENT_FORMAT_SELECT = "opponentFormat";
+    let VOD_RULE_SELECT = "globalVodRule";
+    let VOD_TEMPLATES = {
+        tencent: { prefix: "https://v.qq.com/x/page/", suffix: ".html" },
+        huya: { prefix: "https://www.huya.com/video/play/", suffix: ".html" },
+        douyu: { prefix: "https://v.douyu.com/show/", suffix: "" }
+    };
 
     let matchList = document.getElementById("matchList");
     let outputEl = document.getElementById("output");
@@ -52,6 +58,7 @@
         groupBreak: typeof savedUI.groupBreak === "boolean" ? savedUI.groupBreak : true,
         groupBreakMinutes: Number.isFinite(savedUI.groupBreakMinutes) ? savedUI.groupBreakMinutes : 10,
         opponentFormat: savedUI.opponentFormat === "perRound" ? "perRound" : "oneLine",
+        vodRule: Object.prototype.hasOwnProperty.call(VOD_TEMPLATES, savedUI.vodRule) ? savedUI.vodRule : "default",
         theme: savedUI.theme === "dark" ? "dark" : "light",
         lists: [{ title: "", rawBefore: [], wrapperTail: [], timeLink: false, matches: [firstMatch] }],
         matches: [firstMatch],
@@ -86,6 +93,7 @@
             groupBreak: state.groupBreak,
             groupBreakMinutes: state.groupBreakMinutes,
             opponentFormat: state.opponentFormat,
+            vodRule: state.vodRule,
             theme: state.theme,
             collapsedMatches: state.collapsedMatches,
             collapsedGames: state.collapsedGames,
@@ -114,10 +122,17 @@
         button.setAttribute("title", dark ? t("themeLight") : t("themeDark"));
     }
 
+    function syncVodRuleVisibility() {
+        let rule = document.getElementById("vodRule");
+        if (rule) rule.classList.toggle("is-hidden", !state.controls.vod);
+    }
+
     function createMatch() {
         return {
             header: "",
             status: 0,
+            vod: "",
+            vodMode: "match",
             points: [0, 0, 0, 0, 0, 0],
             qualSegments: "",
             qualStatuses: {},
@@ -172,6 +187,27 @@
         return table[number - 1];
     }
 
+    function opponentTotal(opponent) {
+        return opponent.results.reduce(function (sum, result) {
+            return sum + (Number(result.points) || 0);
+        }, 0);
+    }
+
+    function formatVod(value) {
+        let raw = String(value === undefined || value === null ? "" : value).trim();
+        if (!raw || state.vodRule === "default") return raw;
+        let template = VOD_TEMPLATES[state.vodRule];
+        if (!template) return raw;
+        if (raw.indexOf(template.prefix) === 0 && (!template.suffix || raw.slice(-template.suffix.length) === template.suffix)) return raw;
+        return template.prefix + raw + template.suffix;
+    }
+
+    function updateTotalPoint(matchIndex, opponentIndex) {
+        let match = state.matches[matchIndex];
+        let cell = matchList.querySelector('[data-total-points][data-match="' + matchIndex + '"][data-op="' + opponentIndex + '"]');
+        if (match && cell) cell.textContent = opponentTotal(match.opponents[opponentIndex]);
+    }
+
     function splitQualSegments(value) {
         return String(value || "").split(",").map(function (part) { return part.trim(); }).filter(Boolean);
     }
@@ -200,6 +236,7 @@
             if (key === "bg") return "|bg=" + bgValue;
             if (key === "twitch") return "|twitch=";
             if (key === "youtube") return "|youtube=";
+            if (key === "vod") return "|vod=" + formatVod(match.vod);
             if (/^p\d+$/.test(key)) {
                 let value = String(match.points[Number(key.slice(1)) - 1] || "").trim();
                 let numeric = Number(value);
@@ -212,6 +249,7 @@
     function inlineComplete(match, bgValue, inlineKeys) {
         return inlineKeys.length > 0 && inlineKeys.every(function (key) {
             if (key === "twitch" || key === "youtube") return true;
+            if (key === "vod") return !!String(match.vod).trim();
             if (key === "bg") return !!bgValue;
             if (/^p\d+$/.test(key)) return String(match.points[Number(key.slice(1)) - 1] || "").trim() !== "";
             return false;
@@ -405,6 +443,12 @@
             actions.push('<button type="button" class="btn small" data-action="addPlayers" data-match="' + matchIndex + '">' + t("addPlayers").replace("{n}", 6) + "</button>");
             actions.push('<button type="button" class="btn small" data-action="removePlayers" data-match="' + matchIndex + '">' + t("removePlayers").replace("{n}", 6) + "</button>");
         }
+        if (state.controls.vod) {
+            actions.push('<button type="button" class="btn small" data-action="toggleVodMode" data-match="' + matchIndex + '">' + (match.vodMode === "match" ? t("splitVod") : t("mergeVod")) + "</button>");
+            if (match.vodMode === "match") {
+                actions.push('<label class="toggle-control"><span>' + t("matchVod") + '</span><input class="match-vod-input" type="text" value="' + esc(match.vod) + '" data-field="matchVod" data-match="' + matchIndex + '"></label>');
+            }
+        }
         if (state.controls.maps) {
             actions.push('<span class="action-divider"></span>');
             actions.push('<label class="toggle-control"><input type="checkbox" data-field="autoTime" ' + (state.autoTime ? "checked" : "") + '><span>' + t("autoTime") + '</span></label>');
@@ -434,13 +478,14 @@
         }
 
         if (state.controls.maps) {
-            let vodClass = state.controls.vod ? "" : " vod-off";
-            let mapHead = '<div class="map-row map-head-row' + vodClass + '"><span>' + t("mapsTitle") + '</span><span>' + t("matchTime") + '</span><span>' + t("matchStatus") + '</span>' + (state.controls.vod ? '<span>' + t("vodColTitle") + '</span>' : "") + '</div>';
+            let vodVisible = state.controls.vod && match.vodMode === "game";
+            let vodClass = vodVisible ? "" : " vod-off";
+            let mapHead = '<div class="map-row map-head-row' + vodClass + '"><span>' + t("mapsTitle") + '</span><span>' + t("matchTime") + '</span><span>' + t("matchStatus") + '</span>' + (vodVisible ? '<span>' + t("vodColTitle") + '</span>' : "") + '</div>';
             let rows = match.maps.map(function (map, mapIndex) {
                 return '<div class="map-row' + vodClass + '"><span class="row-label">G' + (mapIndex + 1) + '</span>' +
                     '<input type="datetime-local" value="' + esc(map.time) + '" data-field="mapTime" data-match="' + matchIndex + '" data-index="' + mapIndex + '">' +
                     statusSelect(map.status, "mapStatus", matchIndex, mapIndex) +
-                    (state.controls.vod ? '<input class="vod" type="text" value="' + esc(map.vod) + '" placeholder="' + t("vod") + '" data-field="mapVod" data-match="' + matchIndex + '" data-index="' + mapIndex + '">' : "") +
+                    (vodVisible ? '<input class="vod" type="text" value="' + esc(map.vod) + '" placeholder="' + t("vod") + '" data-field="mapVod" data-match="' + matchIndex + '" data-index="' + mapIndex + '">' : "") +
                     '<button type="button" class="icon-btn" data-action="removeMap" data-match="' + matchIndex + '" data-index="' + mapIndex + '">×</button></div>';
             }).join("");
             sections.push('<div class="section games-section' + (gamesCollapsed ? " games-collapsed" : "") + '"><div class="section-title"><span>' + t("gameDataTitle") + '</span><label><span>' + t("timezone") + '</span><input class="tz-input" type="text" value="' + esc(match.timezone) + '" placeholder="CST" data-field="timezone" data-match="' + matchIndex + '"></label><label><span>' + t("mapCount") + '</span><input type="number" min="1" max="24" step="1" value="' + esc(match.mapCount) + '" data-field="mapCount" data-match="' + matchIndex + '"></label>' + (state.autoTime ? '<label><span>' + t("interval") + '</span><input class="interval-input" type="number" min="1" max="240" step="1" value="' + esc(state.interval) + '" data-field="interval"></label>' : "") + (state.groupBreak ? '<label><span>' + t("groupBreakInterval") + '</span><input class="group-break-input" type="number" min="1" max="240" step="1" value="' + esc(state.groupBreakMinutes) + '" data-field="groupBreakMinutes"></label>' : "") + '<button type="button" class="fold-inline" data-action="toggleGames" data-match="' + matchIndex + '" aria-expanded="' + !gamesCollapsed + '">' + foldIcon(!gamesCollapsed) + '</button></div><div class="map-table">' + mapHead + rows + "</div>" + "</div>");
@@ -456,10 +501,11 @@
                     '<input type="text" value="' + esc(opponent.name) + '" placeholder="' + t("player") + '" data-field="opName" data-match="' + matchIndex + '" data-index="' + opponentIndex + '">' +
                     '<input type="text" value="' + esc(opponent.flag) + '" placeholder="' + t("region") + '" data-field="opFlag" data-match="' + matchIndex + '" data-index="' + opponentIndex + '">' +
                     '<button type="button" class="icon-btn" data-action="removePlayer" data-match="' + matchIndex + '" data-index="' + opponentIndex + '">×</button></div>' +
-                    '<div class="result-cells">' + cells + "</div></div>";
+                    '<div class="result-cells">' + cells + "</div>" +
+                    '<div class="total-cell" data-total-points data-match="' + matchIndex + '" data-op="' + opponentIndex + '">' + opponentTotal(opponent) + "</div></div>";
             }).join("");
             sections.push('<div class="section players-section' + (playersCollapsed ? " players-collapsed" : "") + '"><div class="section-title"><span>' + t("opponentsTitle") + '</span><label><span>' + t("playerCount") + '</span><input type="number" min="1" max="120" step="1" value="' + esc(match.playerCount) + '" data-field="playerCount" data-match="' + matchIndex + '"></label><button type="button" class="fold-inline" data-action="togglePlayers" data-match="' + matchIndex + '" aria-expanded="' + !playersCollapsed + '">' + foldIcon(!playersCollapsed) + '</button></div>' +
-                '<div class="players-body"><div class="rank-table" style="--maps:' + match.mapCount + '"><div class="rank-row rank-head-row"><span class="player-index">#</span><div class="opponent-meta head-meta"><span>' + t("player") + '</span><span>' + t("region") + '</span><span></span></div><div class="result-cells">' + headers + "</div></div>" + rowsOpponent + "</div></div></div>");
+                '<div class="players-body"><div class="rank-table" style="--maps:' + match.mapCount + '"><div class="rank-row rank-head-row"><span class="player-index">#</span><div class="opponent-meta head-meta"><span>' + t("player") + '</span><span>' + t("region") + '</span><span></span></div><div class="result-cells">' + headers + '</div><div class="total-cell head-total">' + t("totalPoints") + "</div></div>" + rowsOpponent + "</div></div></div>");
         }
         sections.push('<div class="rank-warning-area" data-warnings="' + matchIndex + '">' + warningHtml(match) + "</div>");
 
@@ -631,6 +677,10 @@
             match.timezone = element.value;
             return;
         }
+        if (field === "matchVod") {
+            match.vod = element.value;
+            return;
+        }
         if (field === "mapTime") {
             match.maps[itemIndex].time = element.value;
             if (state.autoTime) {
@@ -664,6 +714,7 @@
             let result = match.opponents[opponentIndex].results[itemIndex];
             result.rank = element.value;
             result.points = pointsForRank(element.value, itemIndex);
+            updateTotalPoint(matchIndex, opponentIndex);
             updateRankWarnings(matchIndex);
         }
     }
@@ -677,12 +728,30 @@
                 let bgValue = qualificationValue(match);
                 let inlineKeys = match.inlineKeys || [];
                 let inline = state.controls.status && inlineComplete(match, bgValue, inlineKeys);
-                if (state.controls.header) lines.push("|M" + number + "header=" + match.header);
+                let rawInner = match.rawInner || [];
+                let emittedRaw = new Set();
+                let rawText = function (entry) { return typeof entry === "string" ? entry : entry.raw; };
+                let emitRaw = function (name) {
+                    rawInner.forEach(function (entry, index) {
+                        if (emittedRaw.has(index)) return;
+                        let entryAnchor = typeof entry === "string" ? "end" : (entry.anchor || "end");
+                        if (entryAnchor === name) {
+                            lines.push(rawText(entry));
+                            emittedRaw.add(index);
+                        }
+                    });
+                };
+                if (state.controls.header) {
+                    lines.push("|M" + number + "header=" + match.header);
+                    emitRaw("header");
+                }
                 if (state.controls.status) {
                     lines.push("|M" + number + "={{Match|finished=" + (match.status === 2 ? "true" : "") + (inline ? inlineTail(match, bgValue, inlineKeys) : ""));
+                    emitRaw("start");
                 }
                 if (state.controls.qualification && bgValue && !(inline && inlineKeys.indexOf("bg") >= 0)) {
                     lines.push("    |bg=" + bgValue);
+                    emitRaw("bg");
                 }
                 if (state.controls.status) {
                     let stopped = false;
@@ -696,13 +765,22 @@
                         }
                         if (clean === "" || numeric === 0 || Number.isNaN(numeric)) stopped = true;
                     });
-                    if ((!inline || inlineKeys.indexOf("twitch") < 0) && !match.rawStream) lines.push("    |twitch=|youtube=");
+                    emitRaw("points");
+                    if ((!inline || inlineKeys.indexOf("twitch") < 0) && !match.rawStream) {
+                        lines.push("    |twitch=|youtube=");
+                        emitRaw("stream");
+                    }
+                    if ((!inline || inlineKeys.indexOf("vod") < 0) && state.controls.vod && match.vodMode === "match") {
+                        lines.push("    |vod=" + formatVod(match.vod));
+                        emitRaw("vod");
+                    }
                 }
                 if (state.controls.maps) {
                     match.maps.forEach(function (map, mapIndex) {
                         let date = formatMapDate(match, map);
-                        let vodPart = state.controls.vod ? "|vod=" + map.vod : "";
+                        let vodPart = state.controls.vod && match.vodMode === "game" ? "|vod=" + formatVod(map.vod) : "";
                         lines.push("    |map" + (mapIndex + 1) + "={{Map|date=" + (date ? date + " " : "") + "|finished=" + (map.status === 2 ? "true" : "") + vodPart + "}}");
+                        emitRaw("map" + (mapIndex + 1));
                     });
                 }
                 if (state.controls.opponents) {
@@ -737,9 +815,13 @@
                             lines.push("        " + row.join(""));
                         }
                         lines.push("    }}");
+                        emitRaw("opponent" + (opponentIndex + 1));
                     });
                 }
-                (match.rawInner || []).forEach(function (raw) { lines.push(raw); });
+                emitRaw("end");
+                rawInner.forEach(function (entry, index) {
+                    if (!emittedRaw.has(index)) lines.push(rawText(entry));
+                });
                 if (state.controls.status) lines.push("}}");
                 if (match.rawOuter && match.rawOuter.length) {
                     match.rawOuter.forEach(function (raw) { lines.push(raw); });
@@ -764,6 +846,7 @@
             || /^\|twitch=\|youtube=$/.test(line)
             || /^\|twitch=$/.test(line)
             || /^\|youtube=$/.test(line)
+            || /^\|vod=/.test(line)
             || /^\|map\d+=\{\{Map\|/.test(line)
             || /^\|opponent\d+=\{\{SoloOpponent\|/.test(line)
             || /^\|m\d+=\{\{MS\|/.test(line);
@@ -777,6 +860,7 @@
         let seenFirst = false;
         let inMatch = false;
         let depth = 0;
+        let anchor = "start";
         let pendingTitle = "";
 
         function ensureList() {
@@ -835,6 +919,7 @@
                 current = ensureMatch(Number(header[1]) - 1);
                 current.header = header[2].trim();
                 opponent = null;
+                anchor = "header";
                 seenFirst = true;
                 return;
             }
@@ -845,6 +930,7 @@
                 current.status = isTruthy(start[2].split("|")[0]) ? 2 : 0;
                 opponent = null;
                 current.inlineKeys = parseInlineTail(start[2], current);
+                anchor = "start";
                 inMatch = true;
                 depth = Math.max(opens - closes, 1);
                 seenFirst = true;
@@ -863,7 +949,7 @@
             } else if (currentList.wrapperTail.length || (line === "}}" && !inMatchBefore)) {
                 currentList.wrapperTail.push(raw);
             } else if (inMatchBefore) {
-                current.rawInner.push(raw);
+                current.rawInner.push({ anchor: anchor, raw: raw });
             } else {
                 current.rawOuter.push(raw);
             }
@@ -872,16 +958,31 @@
 
             if (comment || !line || !current || !known) return;
 
+            if (/^\|(twitch|youtube)=/.test(line)) {
+                anchor = "stream";
+                return;
+            }
+
             let point = line.match(/^\|p(\d+)=(.*)$/);
             if (point) {
                 let pointIndex = Number(point[1]) - 1;
                 if (pointIndex >= 0 && pointIndex < 6) current.points[pointIndex] = point[2].trim();
+                anchor = "points";
                 return;
             }
 
             let bgLine = line.match(/^\|bg=(.*)$/);
             if (bgLine) {
                 applyQualification(current, bgLine[1].trim());
+                anchor = "bg";
+                return;
+            }
+
+            let vodLine = line.match(/^\|vod=(.*)$/);
+            if (vodLine) {
+                current.vod = vodLine[1].trim();
+                current.vodMode = "match";
+                anchor = "vod";
                 return;
             }
 
@@ -893,7 +994,9 @@
                 let abbrMatch = dateText.match(/\{\{Abbr\/([^}]+)\}\}/);
                 if (abbrMatch) current.timezone = abbrMatch[1];
                 let plain = dateText.replace(/\s*\{\{Abbr\/[^}]+\}\}/g, "").trim();
+                if (map[4] !== undefined) current.vodMode = "game";
                 current.maps[mapIndex] = { time: toLocalInput(plain), status: isTruthy(map[3]) ? 2 : 0, vod: (map[4] || "").trim() };
+                anchor = "map" + (mapIndex + 1);
                 return;
             }
 
@@ -904,6 +1007,7 @@
                 opponent = current.opponents[opponentIndex];
                 opponent.name = opponentStart[2].trim();
                 opponent.flag = opponentStart[3].replace(/\}\}\s*$/, "").trim() || "cn";
+                anchor = "opponent" + (opponentIndex + 1);
                 return;
             }
 
@@ -917,7 +1021,10 @@
                 while (opponent.results.length <= resultIndex) opponent.results.push({ rank: "", points: "" });
                 opponent.results[resultIndex] = { rank: result[2].trim(), points: result[3].trim() };
             }
-            if (found) return;
+            if (found) {
+                anchor = "opponent" + (current.opponents.indexOf(opponent) + 1);
+                return;
+            }
         });
 
         lists.forEach(function (list) {
@@ -940,12 +1047,17 @@
 
     function parseInlineTail(tail, match) {
         let keys = [];
-        let keyPattern = /\|(p\d+|bg|twitch|youtube)=/g;
+        let keyPattern = /\|(p\d+|bg|twitch|youtube|vod)=/g;
         let found;
         while ((found = keyPattern.exec(tail)) !== null) keys.push(found[1]);
         if (!keys.length) return keys;
         let bg = tail.match(/\|bg=([^|]*)/);
         if (bg) applyQualification(match, bg[1].trim());
+        let vod = tail.match(/\|vod=([^|]*)/);
+        if (vod) {
+            match.vod = vod[1].trim();
+            match.vodMode = "match";
+        }
         let pointPattern = /\|p(\d+)=([^|]*)/g;
         let point;
         while ((point = pointPattern.exec(tail)) !== null) {
@@ -972,7 +1084,9 @@
         applyTheme(state.theme);
         syncMatches();
         $('input[name="globalSystem"][value="' + state.system + '"]').prop("checked", true);
+        $('input[name="' + VOD_RULE_SELECT + '"][value="' + state.vodRule + '"]').prop("checked", true);
         $("#opponentFormat").val(state.opponentFormat);
+        syncVodRuleVisibility();
         renderControlNav();
         renderMatches();
         refreshOutput();
@@ -1041,6 +1155,7 @@
             if (!key || event.target.disabled) return;
             state.controls[key] = event.target.checked;
             event.target.parentElement.classList.toggle("on", event.target.checked);
+            syncVodRuleVisibility();
             renderMatches();
             refreshOutput();
         });
@@ -1056,6 +1171,16 @@
             renderMatches();
             refreshOutput();
         });
+
+        let vodRule = document.getElementById("vodRule");
+        if (vodRule) {
+            vodRule.addEventListener("change", function (event) {
+                if (event.target.name !== VOD_RULE_SELECT) return;
+                state.vodRule = Object.prototype.hasOwnProperty.call(VOD_TEMPLATES, event.target.value) ? event.target.value : "default";
+                refreshOutput();
+                saveUI();
+            });
+        }
 
         matchList.addEventListener("input", function (event) {
             if (STRUCTURAL_FIELDS.includes(event.target.dataset.field)) return;
@@ -1119,6 +1244,23 @@
                 button.innerHTML = foldIcon(!playersCollapsed);
                 button.setAttribute("aria-expanded", String(!playersCollapsed));
                 saveUI();
+                return;
+            }
+            if (action === "toggleVodMode") {
+                if (match.vodMode === "match") {
+                    match.vodMode = "game";
+                    match.maps.forEach(function (map) { map.vod = match.vod; });
+                } else {
+                    let collected = "";
+                    match.maps.forEach(function (map) {
+                        if (!collected && String(map.vod).trim()) collected = map.vod;
+                        map.vod = "";
+                    });
+                    match.vod = collected;
+                    match.vodMode = "match";
+                }
+                renderMatches();
+                refreshOutput();
                 return;
             }
 

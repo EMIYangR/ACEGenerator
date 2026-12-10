@@ -6,7 +6,7 @@ ACE 赛事生成器是一个本地浏览器工具，用于生成比赛结果 wik
 
 ##### 完整示例 1 — BO4、4 局、6 人、单行选手输出
 
-设置：**BO4**，录像开启，选手输出 = 单行。把下面整段粘贴到「模板导入」，在「游戏数据」填好每局 1–6 名，再从「生成结果」复制。
+设置：**BO4**，录像开启，录像规则 = 默认，录像按场保存，选手输出 = 单行。把下面整段粘贴到「模板导入」，在「游戏数据」填好每局 1–6 名，再从「生成结果」复制。
 
 输入：
 
@@ -14,13 +14,13 @@ ACE 赛事生成器是一个本地浏览器工具，用于生成比赛结果 wik
 ==Grand Finals==
 {{Matchlist
 |M1header=Grand Finals
-|M1={{Match|finished=true
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
+|M1={{Match|finished=true|p1=0
+|twitch=|youtube=
+|vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn}}
     |opponent2={{SoloOpponent|Player B|flag=kr}}
     |opponent3={{SoloOpponent|Player C|flag=us}}
@@ -37,13 +37,13 @@ G1 到 G4 依次填入 `1,2,3,4,5,6`、`2,1,4,3,6,5`、`1,2,3,4,5,6`、`3,2,1,6,
 ==Grand Finals==
 {{Matchlist
 |M1header=Grand Finals
-|M1={{Match|finished=true
-    |p1=0
+|M1={{Match|finished=true|p1=0
     |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
+    |vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn
         |m1={{MS|1|p=10}}|m2={{MS|2|p=14}}|m3={{MS|1|p=20}}|m4={{MS|3|p=15}}
     }}
@@ -68,7 +68,7 @@ G1 到 G4 依次填入 `1,2,3,4,5,6`、`2,1,4,3,6,5`、`1,2,3,4,5,6`、`3,2,1,6,
 
 ##### 完整示例 2 — BO4、8 局、6 人、每轮换行输出
 
-设置：**BO4**，录像开启，选手输出 = 每轮换行。八局内容会把两个四局轮次分行显示。
+设置：**BO4**，录像开启，录像规则 = 默认，录像按场保存，选手输出 = 每轮换行。八局内容会把两个四局轮次分行显示。
 
 输入：
 
@@ -76,17 +76,17 @@ G1 到 G4 依次填入 `1,2,3,4,5,6`、`2,1,4,3,6,5`、`1,2,3,4,5,6`、`3,2,1,6,
 ==Upper Bracket Final==
 {{Matchlist
 |M1header=Upper Bracket Final
-|M1={{Match|finished=true
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
-    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true|vod=v5}}
-    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true|vod=v6}}
-    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true|vod=v7}}
-    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true|vod=v8}}
+|M1={{Match|finished=true|p1=0
+|twitch=|youtube=
+|vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true}}
+    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true}}
+    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true}}
+    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true}}
+    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn}}
     |opponent2={{SoloOpponent|Player B|flag=kr}}
     |opponent3={{SoloOpponent|Player C|flag=us}}
@@ -103,17 +103,17 @@ G1–G8 按轮换名次填完后的输出：
 ==Upper Bracket Final==
 {{Matchlist
 |M1header=Upper Bracket Final
-|M1={{Match|finished=true
-    |p1=0
+|M1={{Match|finished=true|p1=0
     |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
-    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true|vod=v5}}
-    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true|vod=v6}}
-    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true|vod=v7}}
-    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true|vod=v8}}
+    |vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true}}
+    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true}}
+    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true}}
+    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true}}
+    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn
         |m1={{MS|1|p=10}}|m2={{MS|2|p=14}}|m3={{MS|3|p=10}}|m4={{MS|4|p=9}}
         |m5={{MS|5|p=2}} |m6={{MS|6|p=2}} |m7={{MS|1|p=20}}|m8={{MS|2|p=21}}
@@ -144,18 +144,18 @@ G1–G8 按轮换名次填完后的输出：
 
 ##### 完整示例 3 — BO1 单局
 
-设置：**BO1**，录像开启，局数 = 1。导入后把「局数」设为 1。
+设置：**BO1**，录像开启，录像规则 = 默认，录像按场保存，局数 = 1。导入后把「局数」设为 1。
 
 输入：
 
 ``` wikitext
 ==Qualifier==
 {{Matchlist
-|M1header=Opening Match
-|M1={{Match|finished=true
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+|M1header=Qualifier
+|M1={{Match|finished=true|p1=0
+|twitch=|youtube=
+|vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn}}
     |opponent2={{SoloOpponent|Player B|flag=kr}}
     |opponent3={{SoloOpponent|Player C|flag=us}}
@@ -171,11 +171,11 @@ G1–G8 按轮换名次填完后的输出：
 ``` wikitext
 ==Qualifier==
 {{Matchlist
-|M1header=Opening Match
-|M1={{Match|finished=true
-    |p1=0
+|M1header=Qualifier
+|M1={{Match|finished=true|p1=0
     |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+    |vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn
         |m1={{MS|1|p=10}}
     }}
@@ -211,7 +211,7 @@ G1–G8 按轮换名次填完后的输出：
 | 积分 | 由 BO1 / BO4 规则决定的预设积分 |
 | 晋级情况 | `\|bg=` 排名分段与状态 |
 | 游戏局数 | 局数、时间与状态 |
-| 录像 | 每局 `\|vod=` 与对应输入框 |
+| 录像 | 默认按场输出 `\|vod=`；拆分后按小局输出 |
 | 选手 | 姓名、地区与每局名次 |
 
 ##### 积分规则
@@ -225,19 +225,35 @@ G1–G8 按轮换名次填完后的输出：
 
 BO4 积分表每四局循环。名次变化后会立即重算积分。
 
+##### 录像规则
+
+勾选「录像」后，积分规则下方才会显示录像规则。
+
+| 规则 | 示例输入 | 输出 |
+| --- | --- | --- |
+| 默认 | `https://youtu.be/aabbccddeef?t=30` | `\|vod=https://youtu.be/aabbccddeef?t=30` |
+| 腾讯视频 | `aabbccddeef` | `\|vod=https://v.qq.com/x/page/aabbccddeef.html` |
+| 虎牙 | `1122334455` | `\|vod=https://www.huya.com/video/play/1122334455.html` |
+| 斗鱼 | `aA1bB2cC3dD4eE5` | `\|vod=https://v.douyu.com/show/aA1bB2cC3dD4eE5` |
+
+本文档示例默认使用 YouTube 短链接。**默认**规则会原样保留完整 URL，包括 `t=` 参数。
+
+录像默认按场保存一次，游戏表不显示录像列。**拆分为小局**会把该值复制到每局录像输入、显示录像列，并按小局输出 `\|vod=`；**合并到比赛**会把首个非空的小局值写回比赛、隐藏录像列并清空小局输入。
+
 ##### 比赛与游戏局规则
 
 - 比赛状态仅在「已结束」时输出 `finished=true`。从「已结束」改回「未进行」或「进行中」会弹出确认提示：回退比赛状态可能导致已经结束的比赛的状态显示错误。
-- 卡片操作栏包含增减局数、增减选手，以及两个复选框：自动填充与中场休息。
+- 卡片操作栏包含增减局数、增减选手、拆分/合并录像按钮、按场时的比赛 VOD 输入框，以及两个复选框：自动填充与中场休息。
 - 「游戏数据」行右侧有折叠箭头，与选手排名行一致；行内包含时区、局数，以及由上述两个复选框控制的间隔输入。
 - 自动填充会把首局时间向后复制；中场休息默认在每个四局组的第 2、3 局之间增加 10 分钟。
 - 游戏数据表头是「游戏局数 / 比赛时间 / 比赛状态 / 比赛录像」。每局有 datetime-local 时间输入、状态下拉和 `×` 删除按钮。
-- 取消录像复选框会隐藏录像输入，并从输出中移除 `|vod=`。
+- 取消录像复选框会隐藏录像规则、比赛 VOD 和每局录像输入，并从输出中移除 `\|vod=`。
 
 ##### 选手与名次规则
 
 - 增减选手按钮按 6 人变化；选手数量输入框也支持手动填写。
-- 选手行包含序号、姓名、地区代码和每局名次；`×` 删除单个选手。
+- 选手行包含序号、姓名、地区代码、每局名次和总积分；`×` 删除单个选手。
+- 总积分按预设表汇总该选手各局得分，随名次输入实时更新；它只用于界面显示，不改变生成的 wikitext。
 - 某局已填名次数量每达到 6 的倍数就检查一次，不按相邻 6 行分组；6 人比赛天然是一组。
 - 提示会列出重复和缺少的排名，显示在选手区块下方；未达到 6 的倍数时不提示。
 - 选手输出支持单行或每轮换行，列宽保持对齐。
@@ -245,6 +261,7 @@ BO4 积分表每四局循环。名次变化后会立即重算积分。
 ##### 比赛列表与时间联动
 
 - 多个 `{{Matchlist}}` 会成为独立比赛列表，名称取三级标题，`M` 编号按列表重置。
+- 生成器不处理的行（如注释、`|comment=` 等额外参数）会保留在 Matchlist / Match 内的原始位置；这些区块之外的内容不会被改动。
 - 添加比赛会在导入 Matchlist 的外层 `}}` 前追加卡片，比赛模板之间不插入空行。
 - 列表有 2 个及以上 Match 时，列表头部显示批量填入时间开关；它默认不选中，复制首场 G1–Gn 序列到后续 Match。自动填充和中场休息变化会重新生成该序列。
 - 只有 1 个 Match 时，该开关不显示也不生效。
@@ -265,9 +282,11 @@ BO4 积分表每四局循环。名次变化后会立即重算积分。
 | 导入模板 | 模板导入 | 解析粘贴内容并重建比赛列表。 |
 | 清空 | 模板导入 | 清空导入框。 |
 | 添加比赛 | 比赛列表头部 | 追加空白比赛卡片。 |
-| 录像复选框 | 控制项 | 显示录像输入并在每局输出 `\|vod=`。 |
+| 录像复选框 | 控制项 | 显示录像规则、比赛 VOD 与每局录像输入。 |
+| 录像规则单选项 | 比赛列表标题 | 选择默认、腾讯视频、虎牙或斗鱼链接拼接。 |
 | 面板折叠箭头 | 模板导入 / 生成结果标题 | 折叠或展开对应面板。 |
 | 增减局数 | 比赛卡片 | 改变局数。 |
+| 拆分 / 合并录像 | 卡片操作栏 | 在按场与按小局之间切换，并搬运已有 VOD 值。 |
 | 自动填充复选框 | 卡片操作栏 | 切换自动填时与间隔输入。 |
 | 中场休息复选框 | 卡片操作栏 | 切换每个四局组第 2、3 局之间的额外间隔。 |
 | 增减选手 | 比赛卡片 | 按 6 人改变选手数。 |

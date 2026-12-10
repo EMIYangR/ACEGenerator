@@ -6,7 +6,7 @@ ACE Generator is a local, browser-only tool for building match-result wikitext. 
 
 ##### Complete example 1 — BO4, 4 games, 6 players, single-line output
 
-Settings: **BO4**, VOD on, Player output = single line. Paste the whole block below into **Template import**, fill ranks 1–6 in Game data, then copy the result from **Output**.
+Settings: **BO4**, VOD on, VOD rule = default, VOD stored per Match, Player output = single line. Paste the whole block below into **Template import**, fill ranks 1–6 in Game data, then copy the result from **Output**.
 
 Input:
 
@@ -14,13 +14,13 @@ Input:
 ==Grand Finals==
 {{Matchlist
 |M1header=Grand Finals
-|M1={{Match|finished=true
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
+|M1={{Match|finished=true|p1=0
+|twitch=|youtube=
+|vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn}}
     |opponent2={{SoloOpponent|Player B|flag=kr}}
     |opponent3={{SoloOpponent|Player C|flag=us}}
@@ -37,13 +37,13 @@ Output with ranks `1,2,3,4,5,6` in G1, `2,1,4,3,6,5` in G2, `1,2,3,4,5,6` in G3 
 ==Grand Finals==
 {{Matchlist
 |M1header=Grand Finals
-|M1={{Match|finished=true
-    |p1=0
+|M1={{Match|finished=true|p1=0
     |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
+    |vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn
         |m1={{MS|1|p=10}}|m2={{MS|2|p=14}}|m3={{MS|1|p=20}}|m4={{MS|3|p=15}}
     }}
@@ -68,7 +68,7 @@ Output with ranks `1,2,3,4,5,6` in G1, `2,1,4,3,6,5` in G2, `1,2,3,4,5,6` in G3 
 
 ##### Complete example 2 — BO4, 8 games, 6 players, one round per line
 
-Settings: **BO4**, VOD on, Player output = one round per line. The eight games show both four-game rounds on separate lines.
+Settings: **BO4**, VOD on, VOD rule = default, VOD stored per Match, Player output = one round per line. The eight games show both four-game rounds on separate lines.
 
 Input:
 
@@ -76,17 +76,17 @@ Input:
 ==Upper Bracket Final==
 {{Matchlist
 |M1header=Upper Bracket Final
-|M1={{Match|finished=true
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
-    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true|vod=v5}}
-    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true|vod=v6}}
-    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true|vod=v7}}
-    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true|vod=v8}}
+|M1={{Match|finished=true|p1=0
+|twitch=|youtube=
+|vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true}}
+    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true}}
+    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true}}
+    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true}}
+    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn}}
     |opponent2={{SoloOpponent|Player B|flag=kr}}
     |opponent3={{SoloOpponent|Player C|flag=us}}
@@ -103,17 +103,17 @@ Output with a rotating rank pattern for G1–G8:
 ==Upper Bracket Final==
 {{Matchlist
 |M1header=Upper Bracket Final
-|M1={{Match|finished=true
-    |p1=0
+|M1={{Match|finished=true|p1=0
     |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
-    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true|vod=v2}}
-    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true|vod=v3}}
-    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true|vod=v4}}
-    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true|vod=v5}}
-    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true|vod=v6}}
-    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true|vod=v7}}
-    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true|vod=v8}}
+    |vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
+    |map2={{Map|date=November 29, 2026 - 19:40 {{Abbr/CST}} |finished=true}}
+    |map3={{Map|date=November 29, 2026 - 20:20 {{Abbr/CST}} |finished=true}}
+    |map4={{Map|date=November 29, 2026 - 21:00 {{Abbr/CST}} |finished=true}}
+    |map5={{Map|date=November 29, 2026 - 21:40 {{Abbr/CST}} |finished=true}}
+    |map6={{Map|date=November 29, 2026 - 22:20 {{Abbr/CST}} |finished=true}}
+    |map7={{Map|date=November 29, 2026 - 23:00 {{Abbr/CST}} |finished=true}}
+    |map8={{Map|date=November 29, 2026 - 23:40 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn
         |m1={{MS|1|p=10}}|m2={{MS|2|p=14}}|m3={{MS|3|p=10}}|m4={{MS|4|p=9}}
         |m5={{MS|5|p=2}} |m6={{MS|6|p=2}} |m7={{MS|1|p=20}}|m8={{MS|2|p=21}}
@@ -144,18 +144,18 @@ Output with a rotating rank pattern for G1–G8:
 
 ##### Complete example 3 — BO1 single game
 
-Settings: **BO1**, VOD on, Games = 1. After importing, set the Games field to 1.
+Settings: **BO1**, VOD on, VOD rule = default, VOD stored per Match, Games = 1. After importing, set the Games field to 1.
 
 Input:
 
 ``` wikitext
 ==Qualifier==
 {{Matchlist
-|M1header=Opening Match
-|M1={{Match|finished=true
-    |p1=0
-    |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+|M1header=Qualifier
+|M1={{Match|finished=true|p1=0
+|twitch=|youtube=
+|vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn}}
     |opponent2={{SoloOpponent|Player B|flag=kr}}
     |opponent3={{SoloOpponent|Player C|flag=us}}
@@ -171,11 +171,11 @@ Output:
 ``` wikitext
 ==Qualifier==
 {{Matchlist
-|M1header=Opening Match
-|M1={{Match|finished=true
-    |p1=0
+|M1header=Qualifier
+|M1={{Match|finished=true|p1=0
     |twitch=|youtube=
-    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true|vod=v1}}
+    |vod=https://youtu.be/aabbccddeef?t=30
+    |map1={{Map|date=November 29, 2026 - 19:00 {{Abbr/CST}} |finished=true}}
     |opponent1={{SoloOpponent|Player A|flag=cn
         |m1={{MS|1|p=10}}
     }}
@@ -211,7 +211,7 @@ The Controls row has seven checkboxes. Check only the sections you need; uncheck
 | Points | Preset points fields only, selected by the BO1 / BO4 rule |
 | Qualification | `\|bg=` rank segments and statuses |
 | Games | Game count, dates and statuses |
-| VOD | `\|vod=` on every game line and a text field per game |
+| VOD | Match-level `\|vod=` by default; Split VOD switches to per-game fields |
 | Players | Names, regions and per-game ranks |
 
 ##### Points rules
@@ -225,19 +225,35 @@ The Controls row has seven checkboxes. Check only the sections you need; uncheck
 
 The BO4 table repeats every four games. Points are recalculated whenever a rank changes.
 
+##### VOD rules
+
+The VOD rule appears under the points rule only when the VOD checkbox is checked.
+
+| Rule | Sample input | Output |
+| --- | --- | --- |
+| Default | `https://youtu.be/aabbccddeef?t=30` | `\|vod=https://youtu.be/aabbccddeef?t=30` |
+| Tencent Video | `aabbccddeef` | `\|vod=https://v.qq.com/x/page/aabbccddeef.html` |
+| Huya | `1122334455` | `\|vod=https://www.huya.com/video/play/1122334455.html` |
+| Douyu | `aA1bB2cC3dD4eE5` | `\|vod=https://v.douyu.com/show/aA1bB2cC3dD4eE5` |
+
+The examples in this document use YouTube short links by default. The **Default** rule keeps a full URL unchanged, including a `t=` parameter.
+
+VOD is stored once per Match by default, so the game table hides the VOD column. **Split VOD** copies that value into every game's VOD field, shows the game column and switches output to per-game `\|vod=`. **Merge VOD** moves the first non-empty game value back to the Match, hides the game column and clears the game fields.
+
 ##### Match and game rules
 
 - The match status sets `finished=true` only for **Finished**. Changing Finished back to Pending or Running asks for confirmation because reverting a match status may cause the status display of a finished match to be incorrect.
-- The card actions bar holds Add / Remove games, Add / Remove players, and two checkboxes: Auto-fill and Halftime break.
+- The card actions bar holds Add / Remove games, Add / Remove players, a Split / Merge VOD button, the Match VOD field when VOD is match-level, and two checkboxes: Auto-fill and Halftime break.
 - The Game data row has a fold arrow on its right, matching the player table. It holds Time zone, Games, and the interval fields controlled by those two checkboxes.
 - Auto-fill copies the first game time forward. Halftime break adds ten minutes by default between game 2 and game 3 of every four-game group.
 - The game table header is Games / Match time / Match status / VOD. Each game row has a datetime-local picker, a status dropdown and a `×` button that removes that game.
-- Unchecking the VOD checkbox hides VOD fields and omits `|vod=` from the output.
+- Unchecking the VOD checkbox hides the VOD rule, the Match VOD field and game VOD fields, and omits `\|vod=` from the output.
 
 ##### Player and rank rules
 
 - Add / Remove players changes the count by six; the Players number field also accepts a manual value.
-- Player rows contain an index, name, region code and one rank field per game. The `×` button removes a single player.
+- Player rows contain an index, name, region code, one rank field per game and a live total-points cell. The `×` button removes a single player.
+- The total-points cell sums the preset points for that player across all games and updates as ranks change; it is display-only and does not alter the generated wikitext.
 - A game is checked whenever the number of filled ranks reaches a multiple of six. Nearby rows are not treated as a fixed group; a six-player match is naturally one group.
 - The warning lists duplicated and missing ranks below the Player section. Counts that are not multiples of six do not warn.
 - Player output can be a single line or one round per line; columns stay space-aligned.
@@ -245,6 +261,7 @@ The BO4 table repeats every four games. Points are recalculated whenever a rank 
 ##### Match lists and time linking
 
 - Multiple `{{Matchlist}}` blocks become separate match lists named after their level-3 heading. `M` numbering restarts per list.
+- Lines the generator does not manage, such as comments and extra parameters like `|comment=`, stay in their original position inside Matchlist / Match. Content outside those blocks is left untouched.
 - Add match appends a card before the outer `}}` of the imported Matchlist, with no blank line between Match templates.
 - With two or more matches, the list header shows the batch time toggle. It is unchecked by default and copies the first match's G1–Gn sequence to later matches in the same list. Auto-fill and halftime changes regenerate that sequence.
 - A list with one match hides and ignores the batch time toggle.
@@ -265,9 +282,11 @@ The output updates as you type, is capped at 600px tall, and shows a scrollbar w
 | Import template | Template import | Parses pasted text and rebuilds the match list. |
 | Clear | Template import | Empties the import box. |
 | Add match | Match list header | Appends an empty match card. |
-| VOD checkbox | Controls | Shows VOD fields and includes `\|vod=` in game lines. |
+| VOD checkbox | Controls | Shows the VOD rule, Match VOD field and game VOD fields. |
+| VOD rule radios | Match lists heading | Chooses default, Tencent Video, Huya or Douyu URL building. |
 | Panel fold arrows | Template import / Output headings | Folds or unfolds that panel's body. |
 | Add / Remove games | Match card | Changes the game count. |
+| Split / Merge VOD | Card actions | Switches VOD between match-level and per-game, moving the existing value. |
 | Auto-fill checkbox | Card actions | Switches automatic time filling and its interval field. |
 | Halftime break checkbox | Card actions | Switches the extra gap between game 2 and game 3 of each four-game group. |
 | Add / Remove players | Match card | Changes the player count by six. |
