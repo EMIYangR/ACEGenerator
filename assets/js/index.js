@@ -19,6 +19,7 @@
     let MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
     let SINGLE_POINTS = [10, 7, 5, 3, 2, 1];
     let CYCLE_POINTS = [[10, 7, 5, 3, 2, 1], [20, 14, 10, 6, 4, 2], [20, 14, 10, 6, 4, 2], [30, 21, 15, 9, 6, 3]];
+    let CYCLE_V2_POINTS = [SINGLE_POINTS, SINGLE_POINTS, CYCLE_POINTS[1], CYCLE_POINTS[1]];
     let STATUS_CODES = [0, 1, 2];
     let TRUE_VALUES = ["1", "true", "yes", "y", "on", "t"];
     let QUALIFICATION_VALUES = ["byeup", "seedup", "up", "stayup", "stay", "staydown", "down"];
@@ -52,7 +53,7 @@
     let firstMatch = createMatch();
     let state = {
         controls: Object.assign({ header: true, status: true, points: false, qualification: false, maps: true, vod: true, opponents: true }, savedUI.controls || {}),
-        system: savedUI.system === "single" ? "single" : "4n",
+        system: savedUI.system === "single" || savedUI.system === "v2" ? savedUI.system : "4n",
         autoTime: typeof savedUI.autoTime === "boolean" ? savedUI.autoTime : true,
         interval: Number.isFinite(savedUI.interval) ? savedUI.interval : 40,
         groupBreak: typeof savedUI.groupBreak === "boolean" ? savedUI.groupBreak : true,
@@ -127,6 +128,13 @@
         if (rule) rule.classList.toggle("is-hidden", !state.controls.vod);
     }
 
+    function syncSideRules() {
+        let target = document.querySelector('[data-i18n-html="sideRulesHtml"]');
+        if (!target) return;
+        let key = state.system === "single" ? "sideRulesSingleHtml" : (state.system === "v2" ? "sideRulesV2Html" : "sideRulesV1Html");
+        target.innerHTML = t(key, t("sideRulesHtml"));
+    }
+
     function createMatch() {
         return {
             header: "",
@@ -157,7 +165,7 @@
 
     function normalizeMapCount(value) {
         let count = clamp(Number(value), 1, 24);
-        if (state.system === "4n") count = clamp(Math.round(count / 4) * 4, 4, 24);
+        if (state.system !== "single") count = clamp(Math.round(count / 4) * 4, 4, 24);
         return count;
     }
 
@@ -183,7 +191,9 @@
         if (value === "") return "";
         let number = Number(value);
         if (!Number.isInteger(number) || number < 1 || number > 6) return "";
-        let table = state.system === "single" ? SINGLE_POINTS : CYCLE_POINTS[mapIndex % 4];
+        let table = state.system === "single"
+            ? SINGLE_POINTS
+            : (state.system === "v2" ? CYCLE_V2_POINTS : CYCLE_POINTS)[mapIndex % 4];
         return table[number - 1];
     }
 
@@ -434,7 +444,7 @@
             '<button type="button" class="icon-btn fold-btn" data-action="toggleMatch" data-match="' + matchIndex + '" aria-expanded="' + !matchCollapsed + '">' + foldIcon(!matchCollapsed) + "</button></div>";
 
         let actions = [];
-        let mapStep = state.system === "4n" ? 4 : 1;
+        let mapStep = state.system !== "single" ? 4 : 1;
         if (state.controls.maps) {
             actions.push('<button type="button" class="btn small" data-action="addMap" data-match="' + matchIndex + '">' + t("addMap").replace("{n}", mapStep) + "</button>");
             actions.push('<button type="button" class="btn small" data-action="removeMap" data-match="' + matchIndex + '">' + t("removeMap").replace("{n}", mapStep) + "</button>");
@@ -1087,12 +1097,14 @@
         $('input[name="' + VOD_RULE_SELECT + '"][value="' + state.vodRule + '"]').prop("checked", true);
         $("#opponentFormat").val(state.opponentFormat);
         syncVodRuleVisibility();
+        syncSideRules();
         renderControlNav();
         renderMatches();
         refreshOutput();
 
         $(document).on("i18n:applied", function () {
             applyTheme(state.theme);
+            syncSideRules();
             renderControlNav();
             renderMatches();
             refreshOutput();
@@ -1168,6 +1180,7 @@
                 resizeMaps(match);
                 recalcPoints(match);
             });
+            syncSideRules();
             renderMatches();
             refreshOutput();
         });
@@ -1264,7 +1277,7 @@
                 return;
             }
 
-            let step = state.system === "4n" ? 4 : 1;
+            let step = state.system !== "single" ? 4 : 1;
 
             if (action === "addMap") {
                 match.mapCount = normalizeMapCount(match.mapCount + step);

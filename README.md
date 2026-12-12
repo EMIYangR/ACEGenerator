@@ -208,7 +208,7 @@ The Controls row has seven checkboxes. Check only the sections you need; uncheck
 | --- | --- |
 | Title | `Mxheader` line; Title sits in the match header |
 | Match | Match status, `\|pX=` and stream placeholders |
-| Points | Preset points fields only, selected by the BO1 / BO4 rule |
+| Points | Preset points fields only, selected by BO1 / BO4 V1 / BO4 V2 |
 | Qualification | `\|bg=` rank segments and statuses |
 | Games | Game count, dates and statuses |
 | VOD | Match-level `\|vod=` by default; Split VOD switches to per-game fields |
@@ -219,11 +219,13 @@ The Controls row has seven checkboxes. Check only the sections you need; uncheck
 | Rule | Points by rank 1–6 |
 | --- | --- |
 | BO1 | 10 / 7 / 5 / 3 / 2 / 1 for every game |
-| BO4 M1 | 10 / 7 / 5 / 3 / 2 / 1 |
-| BO4 M2, M3 | 20 / 14 / 10 / 6 / 4 / 2 |
-| BO4 M4 | 30 / 21 / 15 / 9 / 6 / 3 |
+| BO4 V1 M1 | 10 / 7 / 5 / 3 / 2 / 1 |
+| BO4 V1 M2, M3 | 20 / 14 / 10 / 6 / 4 / 2 |
+| BO4 V1 M4 | 30 / 21 / 15 / 9 / 6 / 3 |
+| BO4 V2 M1, M2 | 10 / 7 / 5 / 3 / 2 / 1 |
+| BO4 V2 M3, M4 | 20 / 14 / 10 / 6 / 4 / 2 |
 
-The BO4 table repeats every four games. Points are recalculated whenever a rank changes.
+Both BO4 tables repeat every four games. Points are recalculated whenever a rank changes. The **Preset points rules** note on the left always shows the table for the selected rule.
 
 ##### VOD rules
 
