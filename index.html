@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="assets/css/bootstrap-icons.css">
     <link rel="stylesheet" href="assets/css/index.css">
+    <link rel="preload" href="assets/json/lang.json" as="fetch" crossorigin>
     <script>
         try {
             var saved = document.cookie.split(";").map(function (item) { return item.trim(); }).find(function (item) { return item.indexOf("ace_ui=") === 0; });
@@ -116,8 +117,8 @@
     </div>
 </div>
 <button type="button" id="backToTop" class="back-to-top" data-i18n-html="backToTop"><i class="bi bi-arrow-up-circle-fill"></i> Top</button>
-<script src="assets/js/jquery.min.js"></script>
-<script src="assets/js/i18n.js"></script>
-<script src="assets/js/index.js"></script>
+<script defer src="assets/js/jquery.min.js"></script>
+<script defer src="assets/js/i18n.js"></script>
+<script defer src="assets/js/index.js"></script>
 </body>
 </html>

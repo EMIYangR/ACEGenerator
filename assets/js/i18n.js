@@ -20,13 +20,15 @@ window.I18n = (function () {
 
     function apply() {
         $("html").attr("lang", current === "zh" ? "zh-CN" : "en");
-        $(document).attr("title", t("pageTitle"));
+        $(document).attr("title", t("pageTitle", "ACE Event Ranking & Points Generator"));
         $("body").toggleClass("lang-zh", current === "zh");
         $("[data-i18n]").each(function () {
-            $(this).text(t($(this).attr("data-i18n")));
+            var el = $(this);
+            el.text(t(el.attr("data-i18n"), el.text()));
         });
         $("[data-i18n-html]").each(function () {
-            $(this).html(t($(this).attr("data-i18n-html")));
+            var el = $(this);
+            el.html(t(el.attr("data-i18n-html"), el.html()));
         });
         $("[data-i18n-ph]").each(function () {
             $(this).attr("placeholder", t($(this).attr("data-i18n-ph")));
@@ -49,11 +51,29 @@ window.I18n = (function () {
         return current;
     }
 
-    var ready = fetch(URL).then(function (response) {
+    // Never block the UI on the dictionary: a slow or failed request must still
+    // render the page with its static markup instead of leaving a permanent blank.
+    var loaded = Promise.resolve().then(function () {
+        return fetch(URL);
+    }).then(function (response) {
         return response.json();
     }).then(function (bundle) {
         dictionary = bundle;
         apply();
+        $(document).trigger("i18n:applied", [current]);
+        return true;
+    }).catch(function () {
+        return false;
+    });
+
+    var timer;
+    var timeout = new Promise(function (resolve) {
+        timer = setTimeout(function () { resolve(false); }, 4000);
+    });
+
+    var ready = Promise.race([loaded, timeout]).then(function (done) {
+        clearTimeout(timer);
+        if (!done) apply();
     });
 
     return { ready: ready, t: t, apply: apply, load: load, reset: reset, language: function () { return current; } };

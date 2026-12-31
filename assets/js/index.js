@@ -1417,7 +1417,10 @@
     }
 
     function start() {
-        window.I18n.ready.then(initialize);
+        window.I18n.ready.then(function () {
+            initialize();
+            document.documentElement.classList.add("is-ready");
+        });
     }
 
     $(start);

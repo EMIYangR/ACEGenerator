@@ -71,7 +71,8 @@
 
 body { background: var(--ace-mist); color: var(--ace-ink); font-family: "Open Sans", "SourceHanSerifCNforDisplay", sans-serif; font-size: 13.5px; }
 a { color: var(--ace-red); }
-#container { max-width: 1520px; margin: 0 auto; padding: 20px 24px 48px; }
+#container { max-width: 1520px; margin: 0 auto; padding: 20px 24px 48px; transition: opacity .18s ease; }
+html:not(.is-ready) #container { opacity: .88; }
 
 #pageHeader {
     display: flex;
